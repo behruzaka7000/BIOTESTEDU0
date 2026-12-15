@@ -10,22 +10,53 @@
   button{font-family:inherit;cursor:pointer;border:none;transition:all .15s}
   input,select,textarea{font-family:inherit;font-size:14px}
 
-  /* LOGIN */
-  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  /* ================= LOGIN ================= */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f0fdf4}
   .login-card{background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(16,185,129,.15);padding:32px;max-width:440px;width:100%}
   .logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#10b981,#0d9488);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff}
-  .login-card h1{text-align:center;font-size:24px;margin-bottom:4px}
+  .login-card h1{text-align:center;font-size:24px;margin-bottom:4px;color:#0f172a}
   .login-card h1 span{color:#10b981}
   .subtitle{text-align:center;font-size:13px;color:#64748b;margin-bottom:24px}
   .form-group{margin-bottom:16px}
   .form-group label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}
-  .form-group input{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;outline:none;transition:border .15s}
+  .form-group input{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;outline:none;transition:border .15s;background:#fff;color:#0f172a}
   .form-group input:focus{border-color:#10b981}
   .error-msg{background:#fef2f2;color:#dc2626;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:12px;border:1px solid #fecaca}
   .btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;font-weight:700;font-size:15px;border-radius:12px}
   .btn-primary:hover{opacity:.92}
 
-  /* APP */
+  /* ================= MOBILE TOPBAR & SIDEBAR ================= */
+  .mobile-topbar{display:none;position:sticky;top:0;z-index:50;background:#0b1324;border-bottom:1px solid #1e293b;padding:12px 16px;align-items:center;justify-content:space-between;color:#fff}
+  .m-menu-btn{display:flex;align-items:center;gap:10px;background:#162032;color:#f8fafc;padding:8px 14px;border-radius:10px;border:1px solid #243044;font-size:13px;font-weight:700}
+  .m-menu-btn svg{width:18px;height:18px;stroke:#facc15}
+  .m-clock{font-family:monospace;font-size:14px;font-weight:700;color:#facc15}
+
+  .m-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;backdrop-filter:blur(3px)}
+  .m-overlay.open{display:block}
+  .m-sidebar{width:310px;max-width:86vw;height:100%;background:#0b1324;color:#e2e8f0;display:flex;flex-direction:column;padding:18px 14px;box-shadow:4px 0 30px rgba(0,0,0,.5);overflow-y:auto}
+  .m-time-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 4px}
+  .m-time-row span:first-child{font-size:22px;font-weight:800;color:#fff}
+  .m-day{font-size:13px;font-weight:600;color:#38bdf8}
+  .m-collapse{margin-left:auto;color:#94a3b8;font-size:16px}
+  .m-select-box{background:#162032;border:1px solid #243044;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:#f1f5f9;margin-bottom:16px}
+  .m-select-box .left{display:flex;align-items:center;gap:10px}
+  .m-select-box svg{width:18px;height:18px;stroke:#cbd5e1}
+  .m-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+  .m-nav-item{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:12px;color:#cbd5e1;font-size:14px;font-weight:500;background:transparent;text-align:left;width:100%;position:relative;cursor:pointer}
+  .m-nav-item svg{width:19px;height:19px;stroke:#94a3b8;flex-shrink:0}
+  .m-nav-item.active{background:#1e2f4d;color:#fff;font-weight:700}
+  .m-nav-item.active::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:4px;background:#facc15}
+  .m-nav-item.active svg{stroke:#facc15}
+  .m-sidebar-bottom{border-top:1px solid #1e293b;padding-top:14px;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .m-profile{display:flex;align-items:center;gap:12px;padding:8px 6px 14px}
+  .m-avatar{width:40px;height:40px;border-radius:50%;background:#334155;color:#f8fafc;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+  .m-prof-name{font-size:14px;font-weight:700;color:#fff}
+  .m-prof-role{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+  .m-bottom-item{display:flex;align-items:center;gap:12px;padding:10px 8px;color:#94a3b8;font-size:13px;font-weight:500;background:transparent;border-radius:8px;width:100%;text-align:left}
+  .m-bottom-item svg{width:18px;height:18px;stroke:#94a3b8}
+  .m-bottom-item:hover{color:#fff;background:#162032}
+
+  /* ================= DESKTOP APP SHELL ================= */
   #appScreen{min-height:100vh;display:flex;flex-direction:column}
   header.app-header{background:#fff;border-bottom:1px solid #d1fae5;box-shadow:0 2px 8px rgba(0,0,0,.03);position:sticky;top:0;z-index:10}
   .header-inner{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -52,8 +83,7 @@
   .grid{display:grid;gap:12px}
   .grid-2{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .grid-3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-  .grid-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-  @media(min-width:900px){.layout-2{display:grid;grid-template-columns:1fr 2fr;gap:16px}}
+  @media(min-width:901px){.layout-2{display:grid;grid-template-columns:1fr 2fr;gap:16px}}
 
   /* STATS */
   .stat-box{background:#fff;border:1px solid #d1fae5;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px}
@@ -66,9 +96,22 @@
   .bg-rose{background:#ffe4e6;color:#e11d48}
 
   /* INPUTS */
-  .input-full{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:10px;outline:none;font-size:13px;background:#fff}
+  .input-full{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:10px;outline:none;font-size:13px;background:#fff;color:#0f172a}
   .input-full:focus{border-color:#10b981}
   .label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+
+  /* IMAGE UPLOAD BOX */
+  .img-upload-box{border:2px dashed #6ee7b7;background:#f0fdf4;border-radius:12px;padding:14px;text-align:center;margin-bottom:12px}
+  .img-upload-btn{display:inline-flex;align-items:center;gap:8px;background:#10b981;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+  .img-upload-btn:hover{background:#059669}
+  .img-preview-wrap{margin-top:10px;position:relative;display:inline-block;max-width:100%}
+  .img-preview-wrap img{max-width:100%;max-height:180px;border-radius:10px;border:2px solid #10b981;display:block}
+  .img-remove-btn{position:absolute;top:6px;right:6px;background:rgba(15,23,42,.75);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+  /* TEST IMAGE ON SHEET */
+  .test-image-box{margin-bottom:18px;border-radius:14px;overflow:hidden;border:2px solid #d1fae5;background:#fff;cursor:zoom-in;position:relative}
+  .test-image-box img{width:100%;max-height:360px;object-fit:contain;display:block;background:#f8fafc}
+  .test-image-caption{background:rgba(15,23,42,.75);color:#fff;font-size:11px;font-weight:600;padding:6px 10px;text-align:center}
 
   /* BUTTONS */
   .btn{padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700}
@@ -87,7 +130,7 @@
   .badge-green{background:#d1fae5;color:#059669}
   .badge-gray{background:#e2e8f0;color:#475569}
 
-  /* QUESTION (Natija ko'rinishi) */
+  /* QUESTION RESULT */
   .q-result-card{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border:2px solid #a7f3d0;border-radius:12px;margin-bottom:12px}
   .q-result-left{display:flex;align-items:center;gap:12px}
   .q-check-icon{width:32px;height:32px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
@@ -128,12 +171,18 @@
   .timer{background:#0f172a;color:#10b981;padding:8px 14px;border-radius:10px;font-family:monospace;font-size:13px;font-weight:700;display:inline-block}
 
   /* MODAL */
-  .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
   .modal-overlay.active{display:flex}
   .modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
   .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
   .modal-title{font-size:18px;font-weight:800}
   .modal-close{background:#f1f5f9;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#64748b}
+
+  /* LIGHTBOX MODAL */
+  #lightboxOverlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
+  #lightboxOverlay.active{display:flex}
+  #lightboxOverlay img{max-width:96vw;max-height:90vh;object-fit:contain;border-radius:10px}
+  .lightbox-close{position:fixed;top:16px;right:16px;background:#fff;color:#0f172a;width:40px;height:40px;border-radius:50%;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center}
 
   /* CUSTOM RADIO */
   .radio-group{display:flex;gap:6px}
@@ -141,11 +190,69 @@
   .radio-label input{display:none}
   .radio-box{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:2px solid #cbd5e1;border-radius:8px;font-weight:800;font-size:14px;color:#64748b;transition:all .15s}
   .radio-label input:checked + .radio-box{background:#10b981;border-color:#10b981;color:#fff}
+
+  /* LOCK SCREEN */
+  #lockOverlay{position:fixed;inset:0;background:#0b1324;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;color:#fff}
+  #lockOverlay.active{display:flex}
+  .lock-card{background:#162032;border:1px solid #243044;border-radius:20px;padding:28px;max-width:360px;width:100%;text-align:center}
+  .lock-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#1e2f4d;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .lock-card input{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0b1324;color:#fff;margin:12px 0}
+
+  /* ================= MOBILE DARK THEME (<= 900px) ================= */
+  @media (max-width: 900px) {
+    body{background:#0b1324;color:#e2e8f0}
+    .mobile-topbar{display:flex}
+    header.app-header{display:none}
+    main{padding:14px}
+    .layout-2{display:block}
+
+    .card{background:#111c2e;border:1px solid #243044;color:#e2e8f0}
+    .card-title{color:#f8fafc}
+    .stat-box{background:#162032;border:1px solid #243044}
+    .stat-label{color:#94a3b8}
+    .stat-value{color:#f8fafc}
+    .input-full{background:#0b1324;border-color:#334155;color:#f8fafc}
+    .input-full:focus{border-color:#facc15}
+    .label{color:#cbd5e1}
+    .text-muted{color:#94a3b8}
+    .text-bold{color:#f8fafc}
+
+    .btn-gray{background:#1e293b;color:#cbd5e1;border-color:#334155}
+    .btn-green{background:#facc15;color:#0b1324;font-weight:800}
+    .btn-amber{background:#f59e0b;color:#fff}
+
+    .img-upload-box{background:#162032;border-color:#334155}
+    .img-upload-btn{background:#facc15;color:#0b1324}
+    .test-image-box{border-color:#243044;background:#162032}
+    .test-image-box img{background:#0b1324}
+
+    .test-item{background:#162032;border-color:#243044;color:#e2e8f0}
+    .test-item.selected{border-color:#facc15;background:#1e2f4d}
+
+    .question-block{background:#162032;border-color:#243044}
+    .question-text{color:#f8fafc}
+    .opt-btn{background:#0b1324;border-color:#334155;color:#e2e8f0}
+    .opt-btn.selected{background:#facc15;color:#0b1324;border-color:#facc15}
+
+    .q-result-card{background:#162032;border-color:#1e3a5f}
+    .q-label{color:#94a3b8}
+    .q-answer-box{background:#0b1324;border-color:#64748b;color:#f8fafc}
+
+    table th{color:#94a3b8;border-color:#243044}
+    table td{border-color:#243044;color:#e2e8f0}
+    .rank-row{background:#162032;border-color:#243044}
+    .rank-row.top1{background:#1e2f4d;border-color:#facc15}
+    .rank-row.top2{background:#162032;border-color:#64748b}
+    .rank-row.top3{background:#1e2f4d;border-color:#d97706}
+
+    .m-hero{background:linear-gradient(135deg,#162032,#1e2f4d)!important;border:1px solid #243044!important;color:#f8fafc!important}
+    .m-hero h2,.m-hero p{color:#fff!important}
+  }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- ================= LOGIN ================= -->
 <div id="loginScreen">
   <div class="login-card">
     <div class="logo">🧬</div>
@@ -165,8 +272,75 @@
   </div>
 </div>
 
-<!-- APP -->
+<!-- ================= LOCK SCREEN ================= -->
+<div id="lockOverlay">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;">Ekran qulflangan</h2>
+    <p style="font-size:12px;color:#94a3b8;" id="lockUserLabel">Davom etish uchun parolni kiriting</p>
+    <input type="password" id="lockPassInput" placeholder="Parolingiz...">
+    <button class="btn btn-green btn-block" onclick="unlockScreen()">Qulfni ochish</button>
+    <button class="btn btn-gray btn-block mt-2" style="background:#0b1324;color:#94a3b8;border-color:#243044;" onclick="doLogout()">Chiqish</button>
+  </div>
+</div>
+
+<!-- ================= IMAGE LIGHTBOX ================= -->
+<div id="lightboxOverlay" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="Kattalashtirilgan rasm">
+</div>
+
+<!-- ================= APP ================= -->
 <div id="appScreen" style="display:none;">
+
+  <!-- MOBILE TOP BAR -->
+  <div class="mobile-topbar">
+    <button class="m-menu-btn" onclick="openMobileMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span id="mobileTopTitle">Boshqaruv paneli</span>
+    </button>
+    <div class="m-clock" id="mobileHeaderClock">21:19</div>
+  </div>
+
+  <!-- MOBILE DARK SIDEBAR -->
+  <div id="mobileMenuOverlay" class="m-overlay" onclick="if(event.target===this) closeMobileMenu()">
+    <aside class="m-sidebar">
+      <div class="m-time-row">
+        <span id="mSidebarClock">21:19</span>
+        <span class="m-day" id="mSidebarDay">Seshanba</span>
+        <span class="m-collapse">«</span>
+      </div>
+      <div class="m-select-box">
+        <span class="left">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Boshqaruv paneli
+        </span>
+        <span style="color:#64748b;">⌄</span>
+      </div>
+
+      <nav class="m-nav" id="mobileNavList"></nav>
+
+      <div class="m-sidebar-bottom">
+        <div class="m-profile">
+          <div class="m-avatar" id="mProfAvatar">S</div>
+          <div>
+            <div class="m-prof-name" id="mProfName">Sitora</div>
+            <div class="m-prof-role" id="mProfRole">TEACHER</div>
+          </div>
+        </div>
+        <button class="m-bottom-item" onclick="lockScreen()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Ekranni qulflash
+        </button>
+        <button class="m-bottom-item" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Chiqish
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- DESKTOP HEADER -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -192,7 +366,7 @@
   <main>
     <!-- STUDENT VIEW -->
     <div id="viewStudent" class="view">
-      <div class="card" style="background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;border:none;">
+      <div class="card m-hero" style="background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;border:none;">
         <h2 id="stuWelcome" style="font-size:20px;font-weight:800;margin-bottom:6px;">Xush kelibsiz!</h2>
         <p id="stuInfo" style="font-size:13px;opacity:.9;"></p>
       </div>
@@ -228,23 +402,49 @@
         <div>
           <div class="card">
             <div class="card-title">➕ Yangi test kaliti yaratish</div>
-            <p class="text-xs text-muted mb-4">Savol matni yozilmaydi — faqat A, B, C, D to'g'ri javoblar belgilanadi.</p>
+            <p class="text-xs text-muted mb-4">Savol sonini o'zingiz belgilang, xohlasangiz rasm yuklang va A, B, C, D javoblarini tanlang.</p>
 
             <div class="mb-2"><label class="label">Test nomi / Mavzu</label><input type="text" class="input-full" id="tTitle" placeholder="Masalan: 17-dars. 8-bob A varianti"></div>
+
+            <!-- IMAGE UPLOAD -->
+            <div class="mb-2">
+              <label class="label">Test uchun rasm (yuqorida bitta rasm, ixtiyoriy)</label>
+              <div class="img-upload-box">
+                <input type="file" id="tImageInput" accept="image/*" style="display:none" onchange="handleTestImageSelect(event)">
+                <button type="button" class="img-upload-btn" onclick="$('tImageInput').click()">📷 Rasm yuklash</button>
+                <div id="tImagePreviewBox" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- TEACHER-DEFINED QUESTION COUNT -->
             <div class="grid grid-2 mb-2">
-              <div><label class="label">Savollar soni</label>
-                <select class="input-full" id="tCount" onchange="renderQB()">
-                  <option value="5">5 ta</option>
-                  <option value="10" selected>10 ta</option>
-                  <option value="20">20 ta</option>
-                </select>
+              <div>
+                <label class="label">Savollar soni (ustoz belgilaydi)</label>
+                <div class="flex-gap">
+                  <input type="number" class="input-full" id="tCount" value="10" min="1" max="100" oninput="renderQB()" style="flex:1;" placeholder="Masalan: 12">
+                  <button type="button" class="btn btn-gray btn-sm" onclick="changeCount(-1)">−</button>
+                  <button type="button" class="btn btn-gray btn-sm" onclick="changeCount(1)">+</button>
+                </div>
               </div>
               <div><label class="label">Tezkor muddat</label><button class="btn btn-amber btn-block" onclick="setDeadline(5)">⏱ +5 daqiqa</button></div>
             </div>
+
+            <div class="flex-gap mb-2">
+              <span class="text-xs text-muted">Tez tanlash:</span>
+              <button type="button" class="btn btn-gray btn-xs" onclick="setCount(5)">5 ta</button>
+              <button type="button" class="btn btn-gray btn-xs" onclick="setCount(10)">10 ta</button>
+              <button type="button" class="btn btn-gray btn-xs" onclick="setCount(15)">15 ta</button>
+              <button type="button" class="btn btn-gray btn-xs" onclick="setCount(20)">20 ta</button>
+              <button type="button" class="btn btn-gray btn-xs" onclick="setCount(25)">25 ta</button>
+            </div>
+
             <div class="mb-2"><label class="label">Oxirgi muddat</label><input type="datetime-local" class="input-full" id="tDeadline"></div>
 
-            <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:12px;">
-              <label class="label mb-2">To'g'ri javoblar kaliti (A, B, C, D):</label>
+            <div style="background:rgba(248,250,252,0.06); padding:12px; border-radius:12px; border:1px solid #243044; margin-bottom:12px;">
+              <div class="flex-between mb-2">
+                <label class="label" style="margin:0;">To'g'ri javoblar kaliti (<span id="qCountLabel">10</span> ta savol):</label>
+                <button type="button" class="btn btn-gray btn-xs" onclick="randomizeAns()">🎲 Tasodifiy</button>
+              </div>
               <div id="qBuilder" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
 
@@ -257,7 +457,7 @@
           </div>
         </div>
 
-        <div>
+        <div class="desktop-add-student">
           <div class="card">
             <div class="card-title">👤 Yangi o'quvchi qo'shish (Login-Parol)</div>
             <div class="grid grid-2 mb-2">
@@ -291,6 +491,39 @@
       </div>
     </div>
 
+    <!-- ADD STUDENT VIEW (MOBILE) -->
+    <div id="viewAddStudent" class="view">
+      <div class="card">
+        <div class="card-title">👤 O'quvchi qo'shish</div>
+        <p class="text-xs text-muted mb-4">Har bir o'quvchi uchun alohida login va parol yarating.</p>
+        <div class="form-group">
+          <label class="label">Ism familiya</label>
+          <input type="text" class="input-full" id="mNewName" placeholder="Masalan: Aliyev Ali">
+        </div>
+        <div class="form-group">
+          <label class="label">Telefon raqami</label>
+          <input type="text" class="input-full" id="mNewPhone" placeholder="+998 90 123 45 67">
+        </div>
+        <div class="form-group">
+          <label class="label">Login</label>
+          <input type="text" class="input-full" id="mNewLogin" placeholder="Masalan: ali">
+        </div>
+        <div class="form-group">
+          <label class="label">Parol</label>
+          <div class="flex-gap">
+            <input type="text" class="input-full" id="mNewPass" placeholder="Parol" style="flex:1;">
+            <button class="btn btn-amber btn-sm" onclick="$('mNewPass').value=String(Math.floor(1000+Math.random()*9000))">🎲</button>
+          </div>
+        </div>
+        <button class="btn btn-green btn-block" onclick="addStudentMobile()">+ O'quvchini yaratish</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 Yaratilgan o'quvchilar</div>
+        <div id="mobileStudentsList"></div>
+      </div>
+    </div>
+
     <!-- COIN VIEW -->
     <div id="viewCoin" class="view">
       <div class="card">
@@ -317,9 +550,9 @@
       </div>
     </div>
 
-    <!-- ADMIN VIEW -->
+    <!-- ADMIN / RATING VIEW -->
     <div id="viewAdmin" class="view">
-      <div class="card" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;margin-bottom:16px;">
+      <div class="card m-hero" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;margin-bottom:16px;">
         <h2 style="font-size:20px;font-weight:800;">🏆 O'quvchilar Reytingi</h2>
       </div>
       <div class="card">
@@ -337,7 +570,7 @@
   </main>
 </div>
 
-<!-- MODAL -->
+<!-- MODAL (Coin / Fine) -->
 <div id="actionModal" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">
@@ -354,11 +587,12 @@
 
 <script>
 /* ================= STATE ================= */
-var STORAGE_KEY = 'biotest_v8';
-var TEACHER_ACCOUNT = { username: 'sitora', password: 'kurs', fullName: "Sitora — Biologiya o'qituvchisi" };
+var STORAGE_KEY = 'biotest_v10';
+var TEACHER_ACCOUNT = { username: 'sitora', password: 'kurs', fullName: "Sitora" };
 var state = null;
 var draftAnswers = {};
 var modalContext = null;
+var tempTestImageData = null;
 
 function freshState() {
   var now = Date.now();
@@ -370,6 +604,7 @@ function freshState() {
     students: [],
     tests: [
       { id:'test-1', title:"17-dars. 8-bob A varianti", questionCount:5,
+        imageData: null,
         answerKey: {1:'A', 2:'B', 3:'C', 4:'C', 5:'C'},
         deadline: active, processed: false, createdAt: new Date(now).toISOString()
       }
@@ -417,7 +652,102 @@ function fmtCountdown(iso) {
   return d > 0 ? d + 'k ' + p(h) + ':' + p(m) : p(h) + ':' + p(m) + ':' + p(sec);
 }
 
-/* ================= LOGIN ================= */
+/* ================= TEST COUNT HELPERS (USTOZ BELGILAYDI) ================= */
+function getTestCount() {
+  var el = $('tCount');
+  if (!el) return 10;
+  var val = parseInt(el.value, 10);
+  if (isNaN(val) || val < 1) val = 1;
+  if (val > 100) val = 100;
+  return val;
+}
+
+function setCount(n) {
+  if ($('tCount')) $('tCount').value = n;
+  renderQB();
+}
+
+function changeCount(delta) {
+  var c = getTestCount() + delta;
+  if (c < 1) c = 1;
+  if (c > 100) c = 100;
+  if ($('tCount')) $('tCount').value = c;
+  renderQB();
+}
+
+/* ================= IMAGE UPLOAD & COMPRESS ================= */
+function handleTestImageSelect(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  if (!file.type || file.type.indexOf('image/') !== 0) {
+    toast("Faqat rasm fayli tanlang!", "warning");
+    ev.target.value = '';
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var maxDim = 1000;
+        var w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        tempTestImageData = canvas.toDataURL('image/jpeg', 0.72);
+        renderTestImagePreview();
+        toast("Rasm yuklandi!", "success");
+      } catch(err) {
+        toast("Rasmni qayta ishlashda xatolik!", "error");
+      }
+    };
+    img.onerror = function() { toast("Rasmni o'qib bo'lmadi!", "error"); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = '';
+}
+
+function renderTestImagePreview() {
+  var box = $('tImagePreviewBox');
+  if (!box) return;
+  if (!tempTestImageData) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="img-preview-wrap">' +
+    '<img src="' + tempTestImageData + '" alt="Test rasmi">' +
+    '<button type="button" class="img-remove-btn" onclick="removeTempImage()" title="O\'chirish">✕</button>' +
+    '</div>';
+}
+
+function removeTempImage() {
+  tempTestImageData = null;
+  renderTestImagePreview();
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  $('lightboxImg').src = src;
+  $('lightboxOverlay').classList.add('active');
+}
+function closeLightbox() {
+  $('lightboxOverlay').classList.remove('active');
+}
+function openTestLightbox(testId) {
+  var t = null;
+  for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === testId) { t = state.tests[i]; break; }
+  if (t && t.imageData) openLightbox(t.imageData);
+}
+
+/* ================= LOGIN & NAV ================= */
 function doLogin() {
   var u = ($('loginUser').value || '').trim().toLowerCase();
   var p = ($('loginPass').value || '').trim();
@@ -448,6 +778,8 @@ function doLogin() {
 }
 
 function doLogout() {
+  closeMobileMenu();
+  $('lockOverlay').classList.remove('active');
   state.currentUser = null;
   saveState();
   $('appScreen').style.display = 'none';
@@ -463,32 +795,121 @@ function enterApp() {
     $('headerRole').textContent = "Ustoz boshqaruv paneli";
     $('tabStudent').style.display = 'none';
     ['tabTeacher','tabCoin','tabFine','tabAdmin','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+    $('mProfAvatar').textContent = 'S';
+    $('mProfName').textContent = TEACHER_ACCOUNT.fullName;
+    $('mProfRole').textContent = 'TEACHER';
   } else {
     var s = getStudent();
     $('headerName').textContent = s ? s.name : "O'quvchi";
     $('headerRole').textContent = "Login: " + (s ? s.username : '');
     ['tabTeacher','tabCoin','tabFine','tabAdmin'].forEach(function(t){ $(t).style.display = 'none'; });
     ['tabStudent','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+    $('mProfAvatar').textContent = s && s.name ? s.name.charAt(0).toUpperCase() : 'O';
+    $('mProfName').textContent = s ? s.name : "O'quvchi";
+    $('mProfRole').textContent = 'STUDENT';
   }
+  renderMobileNav();
   showTab(state.activeTab);
+
+  if (window.innerWidth <= 900) {
+    setTimeout(openMobileMenu, 200);
+  }
 }
 
+function renderMobileNav() {
+  var isTeacher = state.currentUser && state.currentUser.role === 'teacher';
+  var nav = $('mobileNavList');
+  if (!nav) return;
+  var items = [];
+
+  if (isTeacher) {
+    items = [
+      { id:'teacher', label:'Testlar (Ish stolim)', svg:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' },
+      { id:'addStudent', label:"O'quvchi qo'shish", svg:'<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>' },
+      { id:'coin', label:'Coin boshqaruvi', svg:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/>' },
+      { id:'fine', label:'Jarima boshqaruvi', svg:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { id:'admin', label:'Reyting', svg:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>' },
+      { id:'sms', label:'SMS Xabarnomalar', svg:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>' }
+    ];
+  } else {
+    items = [
+      { id:'student', label:'Mening testlarim', svg:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' },
+      { id:'sms', label:'SMS Xabarnomalar', svg:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>' }
+    ];
+  }
+
+  nav.innerHTML = items.map(function(it){
+    var active = state.activeTab === it.id ? ' active' : '';
+    return '<button class="m-nav-item' + active + '" onclick="selectMobileSection(\'' + it.id + '\')">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="2">' + it.svg + '</svg>' +
+      '<span>' + it.label + '</span></button>';
+  }).join('');
+}
+
+function openMobileMenu() {
+  renderMobileNav();
+  $('mobileMenuOverlay').classList.add('open');
+}
+function closeMobileMenu() {
+  $('mobileMenuOverlay').classList.remove('open');
+}
+function selectMobileSection(id) {
+  closeMobileMenu();
+  showTab(id);
+}
+
+function lockScreen() {
+  closeMobileMenu();
+  $('lockPassInput').value = '';
+  var isT = state.currentUser && state.currentUser.role === 'teacher';
+  $('lockUserLabel').textContent = isT ? "Sitora — davom etish uchun parolni kiriting" : "Davom etish uchun parolni kiriting";
+  $('lockOverlay').classList.add('active');
+  setTimeout(function(){ $('lockPassInput').focus(); }, 100);
+}
+function unlockScreen() {
+  var p = ($('lockPassInput').value || '').trim();
+  var isT = state.currentUser && state.currentUser.role === 'teacher';
+  if (isT && p === TEACHER_ACCOUNT.password) {
+    $('lockOverlay').classList.remove('active');
+  } else if (!isT) {
+    var s = getStudent();
+    if (s && p === s.password) {
+      $('lockOverlay').classList.remove('active');
+    } else {
+      toast("Parol noto'g'ri!", "error");
+    }
+  } else {
+    toast("Parol noto'g'ri!", "error");
+  }
+}
+
+/* ================= TABS ================= */
 function showTab(name) {
   if (!state.currentUser) return;
   var isTeacher = state.currentUser.role === 'teacher';
-  if (!isTeacher && (name === 'teacher' || name === 'admin' || name === 'coin' || name === 'fine')) name = 'student';
+  if (!isTeacher && name !== 'student' && name !== 'sms') name = 'student';
+  if (isTeacher && name === 'student') name = 'teacher';
+
   state.activeTab = name; saveState();
 
-  ['student','teacher','admin','sms','coin','fine'].forEach(function(t){
+  var allViews = ['student','teacher','addStudent','admin','sms','coin','fine'];
+  allViews.forEach(function(t){
     var v = $('view' + t.charAt(0).toUpperCase() + t.slice(1));
-    var b = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
     if (v) v.classList.toggle('active', t === name);
+  });
+  ['student','teacher','admin','sms','coin','fine'].forEach(function(t){
+    var b = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
     if (b) b.classList.toggle('active', t === name);
   });
+
+  var titles = { teacher:'Testlar / Ustoz', addStudent:"O'quvchi qo'shish", coin:'Coin boshqaruvi', fine:'Jarima boshqaruvi', admin:'Reyting', sms:'SMS Xabarnomalar', student:'Testlarim' };
+  var mt = $('mobileTopTitle');
+  if (mt) mt.textContent = titles[name] || 'Boshqaruv paneli';
+
   renderAll();
 }
 
-/* ================= MODALS (COIN & FINE) ================= */
+/* ================= MODALS ================= */
 function openCoinModal(studentId, action) {
   var s = findStudent(studentId); if (!s) return;
   modalContext = { type: 'coin', action: action, studentId: studentId };
@@ -563,8 +984,9 @@ function confirmModal() {
 function renderAll() {
   if (!state.currentUser) return;
   if (state.currentUser.role === 'student') renderStudent();
-  else { renderTeacher(); renderCoinTab(); renderFineTab(); renderAdmin(); }
+  else { renderTeacher(); renderCoinTab(); renderFineTab(); renderAdmin(); renderMobileStudents(); }
   renderSms();
+  renderMobileNav();
 }
 
 function renderCoinTab() {
@@ -589,13 +1011,28 @@ function renderFineTab() {
   $('fineTbody').innerHTML = html || '<tr><td colspan="3" class="empty-state">Hozircha o\'quvchilar yo\'q</td></tr>';
 }
 
+function renderMobileStudents() {
+  var box = $('mobileStudentsList');
+  if (!box) return;
+  var html = '';
+  state.students.forEach(function(s){
+    html += '<div style="background:#162032;border:1px solid #243044;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e2e8f0;">' +
+      '<div><div class="text-bold">' + esc(s.name) + '</div>' +
+      '<div class="text-xs" style="color:#94a3b8;font-family:monospace;margin-top:2px;">Login: ' + esc(s.username) + ' | Parol: ' + esc(s.password) + '</div>' +
+      '<div class="text-xs" style="color:#facc15;margin-top:2px;">🪙 ' + (s.coins||0) + ' | 💸 ' + (s.fine||0).toLocaleString() + ' UZS</div></div>' +
+      '<button class="btn btn-red btn-xs" onclick="deleteStudent(\'' + s.id + '\')">🗑</button></div>';
+  });
+  box.innerHTML = html || '<div class="empty-state">Hozircha o\'quvchilar yo\'q</div>';
+}
+
 function renderQB() {
-  var count = parseInt($('tCount').value, 10) || 10;
+  var count = getTestCount();
+  if ($('qCountLabel')) $('qCountLabel').textContent = count;
   var grid = $('qBuilder');
   var html = '';
   for (var i = 1; i <= count; i++) {
-    html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">' +
-      '<span style="font-size:12px; font-weight:800; color:#475569;">SAVOL ' + i + '</span>' +
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#162032; padding:8px 12px; border-radius:8px; border:1px solid #243044;">' +
+      '<span style="font-size:12px; font-weight:800; color:#cbd5e1;">SAVOL ' + i + '</span>' +
       '<div class="radio-group">';
     ['A','B','C','D'].forEach(function(o){
       html += '<label class="radio-label"><input type="radio" name="k'+i+'" value="'+o+'" '+(o==='A'?'checked':'')+'>' +
@@ -606,6 +1043,17 @@ function renderQB() {
   grid.innerHTML = html;
 }
 
+function randomizeAns() {
+  var count = getTestCount();
+  var opts = ['A','B','C','D'];
+  for (var i = 1; i <= count; i++) {
+    var r = opts[Math.floor(Math.random() * opts.length)];
+    var radio = document.querySelector('input[name="k' + i + '"][value="' + r + '"]');
+    if (radio) radio.checked = true;
+  }
+  toast("To'g'ri javoblar tasodifiy tanlandi", "info");
+}
+
 function setDeadline(min) {
   var target = new Date(Date.now() + min * 60000);
   var tz = target.getTimezoneOffset() * 60000;
@@ -614,7 +1062,7 @@ function setDeadline(min) {
 
 function createTest() {
   var title = $('tTitle').value.trim();
-  var count = parseInt($('tCount').value, 10);
+  var count = getTestCount();
   var dl = $('tDeadline').value;
   if (!title || !dl) { toast("Test nomi va muddatni kiriting!", "warning"); return; }
 
@@ -625,26 +1073,43 @@ function createTest() {
   }
 
   state.tests.unshift({
-    id:'test-' + Date.now(), title:title, questionCount:count, answerKey:answerKey,
+    id:'test-' + Date.now(), title:title, questionCount:count,
+    imageData: tempTestImageData || null,
+    answerKey:answerKey,
     deadline:new Date(dl).toISOString(), processed:false, createdAt:new Date().toISOString()
   });
   state.selectedTestId = state.tests[0].id;
-  saveState(); $('tTitle').value = ''; setDeadline(5); renderAll();
-  toast('Test yaratildi!', "success");
+  saveState();
+
+  $('tTitle').value = '';
+  removeTempImage();
+  setDeadline(5);
+  renderAll();
+  toast('Test yaratildi! (' + count + ' ta savol)', "success");
 }
 
 function genPass() { $('newPass').value = String(Math.floor(1000 + Math.random() * 9000)); }
 
-function addStudent() {
-  var name = $('newName').value.trim(), phone = $('newPhone').value.trim();
-  var username = $('newLogin').value.trim().toLowerCase(), password = $('newPass').value.trim();
-  if (!name || !username || !password) { toast("Ma'lumotlarni to'ldiring!", "warning"); return; }
-  if (username === TEACHER_ACCOUNT.username) { toast("Bu login ustozga tegishli!", "error"); return; }
-  if (state.students.some(function(s){ return s.username.toLowerCase() === username; })) { toast("Login band!", "error"); return; }
+function createNewStudent(name, phone, username, password) {
+  if (!name || !username || !password) { toast("Ma'lumotlarni to'ldiring!", "warning"); return false; }
+  if (username === TEACHER_ACCOUNT.username) { toast("Bu login ustozga tegishli!", "error"); return false; }
+  if (state.students.some(function(s){ return s.username.toLowerCase() === username; })) { toast("Login band!", "error"); return false; }
 
   state.students.push({ id:'stu-' + Date.now(), name:name, phone:phone || '—', username:username, password:password, teacherScore:5, coins:0, fine:0 });
-  saveState(); $('newName').value = ''; $('newPhone').value = ''; $('newLogin').value = ''; $('newPass').value = '';
-  renderAll(); toast("O'quvchi yaratildi! Login: " + username + ", Parol: " + password, "success");
+  saveState();
+  renderAll();
+  toast("O'quvchi yaratildi! Login: " + username + ", Parol: " + password, "success");
+  return true;
+}
+
+function addStudent() {
+  var ok = createNewStudent($('newName').value.trim(), $('newPhone').value.trim(), $('newLogin').value.trim().toLowerCase(), $('newPass').value.trim());
+  if (ok) { $('newName').value = ''; $('newPhone').value = ''; $('newLogin').value = ''; $('newPass').value = ''; }
+}
+
+function addStudentMobile() {
+  var ok = createNewStudent($('mNewName').value.trim(), $('mNewPhone').value.trim(), $('mNewLogin').value.trim().toLowerCase(), $('mNewPass').value.trim());
+  if (ok) { $('mNewName').value = ''; $('mNewPhone').value = ''; $('mNewLogin').value = ''; $('mNewPass').value = ''; }
 }
 
 function renderTeacher() {
@@ -652,10 +1117,11 @@ function renderTeacher() {
   state.tests.forEach(function(t){
     var expired = new Date(t.deadline).getTime() <= Date.now();
     var subCnt = state.submissions.filter(function(s){ return s.testId === t.id; }).length;
-    th += '<div style="border:1px solid ' + (expired ? '#e2e8f0' : '#6ee7b7') + ';background:' + (expired ? '#f8fafc' : '#f0fdf4') + ';padding:12px;border-radius:10px;margin-bottom:8px;">' +
-      '<div class="flex-between mb-2"><div class="text-sm text-bold">' + esc(t.title) + '</div>' +
+    var imgTag = t.imageData ? '<span class="badge badge-green" style="margin-right:6px;">🖼 Rasmli</span>' : '';
+    th += '<div style="border:1px solid ' + (expired ? '#243044' : '#1e3a5f') + ';background:' + (expired ? 'rgba(22,32,50,0.4)' : 'rgba(30,47,77,0.5)') + ';padding:12px;border-radius:10px;margin-bottom:8px;">' +
+      '<div class="flex-between mb-2"><div class="text-sm text-bold">' + imgTag + esc(t.title) + '</div>' +
       '<span class="badge ' + (expired ? 'badge-gray' : 'badge-green') + '">' + (expired ? 'Yakunlangan' : 'Faol') + '</span></div>' +
-      '<div class="flex-between text-xs"><span>Topshirganlar: <strong>' + subCnt + '</strong></span>' +
+      '<div class="flex-between text-xs"><span>' + t.questionCount + ' savol • Topshirganlar: <strong>' + subCnt + '</strong></span>' +
       '<span style="font-family:monospace;color:#d97706;font-weight:700;">⏱ ' + fmtCountdown(t.deadline) + '</span></div>' +
       (!expired ? '<button class="btn btn-amber btn-sm mt-2" onclick="expireTest(\'' + t.id + '\')">⏩ Tugatish</button>' : '') +
       '</div>';
@@ -685,7 +1151,7 @@ function renderStudentsTable() {
     }
     html += '<tr>' +
       '<td><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">' + esc(s.phone) + '</div></td>' +
-      '<td><span style="font-family:monospace;background:#f1f5f9;padding:3px 6px;border-radius:6px;font-size:11px;">' + esc(s.username) + ' / ' + esc(s.password) + '</span></td>' +
+      '<td><span style="font-family:monospace;background:rgba(148,163,184,.15);padding:3px 6px;border-radius:6px;font-size:11px;">' + esc(s.username) + ' / ' + esc(s.password) + '</span></td>' +
       '<td>' + testCell + '</td>' +
       '<td><div class="flex-gap">' +
       '<select onchange="setScore(\'' + s.id + '\', this.value)" class="input-full" style="width:auto;padding:4px 6px;font-size:11px;">' +
@@ -765,7 +1231,7 @@ function renderStudent() {
     var sub = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
     listHtml += '<div class="test-item ' + (sel ? 'selected' : '') + '" onclick="selectTest(\'' + t.id + '\')">' +
       '<div class="flex-between mb-2"><span class="badge ' + (expired ? 'badge-gray' : 'badge-green') + '">' + (expired ? 'Tugagan' : 'Faol') + '</span>' +
-      '<span class="text-xs text-muted">' + t.questionCount + ' savol</span></div>' +
+      '<span class="text-xs text-muted">' + t.questionCount + ' savol' + (t.imageData ? ' • 🖼' : '') + '</span></div>' +
       '<div class="text-bold text-sm">' + esc(t.title) + '</div>' +
       '<div class="flex-between mt-2 text-xs"><span style="font-family:monospace;' + (expired ? 'color:#94a3b8' : 'color:#d97706') + ';">⏱ ' + fmtCountdown(t.deadline) + '</span>' +
       (sub ? '<span class="text-green text-bold">✓ Topshirilgan</span>' : '') + '</div></div>';
@@ -773,12 +1239,12 @@ function renderStudent() {
   $('stuTestList').innerHTML = listHtml || '<div class="empty-state">Hozircha testlar yo\'q</div>';
 
   if (s.fine > 0) {
-    $('stuFines').innerHTML = '<div style="background:#ffe4e6;border:1px solid #fda4af;padding:12px;border-radius:10px;">' +
+    $('stuFines').innerHTML = '<div style="background:#ffe4e6;border:1px solid #fda4af;padding:12px;border-radius:10px;color:#0f172a;">' +
       '<div class="flex-between mb-2"><div><div class="text-sm text-bold text-red">Jarima</div></div>' +
       '<div style="font-size:20px;font-weight:900;color:#e11d48;">' + s.fine.toLocaleString() + ' UZS</div></div>' +
       '<button class="btn btn-red btn-block mt-2" onclick="payFine(\'' + s.id + '\')">💳 To\'lash</button></div>';
   } else {
-    $('stuFines').innerHTML = '<div class="empty-state" style="padding:20px;background:#f0fdf4;border-radius:10px;border:1px solid #a7f3d0;"><div class="text-green text-bold">Jarimangiz yo\'q! ✅</div></div>';
+    $('stuFines').innerHTML = '<div class="empty-state" style="padding:20px;background:rgba(16,185,129,.12);border-radius:10px;border:1px solid #10b981;"><div class="text-green text-bold">Jarimangiz yo\'q! ✅</div></div>';
   }
   renderAnswerSheet();
 }
@@ -798,10 +1264,17 @@ function renderAnswerSheet() {
   if (!draftAnswers[key] && existing) draftAnswers[key] = Object.assign({}, existing.answers);
   var cur = draftAnswers[key] || {};
 
-  var html = '<div class="flex-between mb-4" style="border-bottom:1px solid #e2e8f0;padding-bottom:14px;">' +
+  var html = '<div class="flex-between mb-4" style="border-bottom:1px solid rgba(148,163,184,.25);padding-bottom:14px;">' +
     '<div><div style="font-size:18px;font-weight:800;">' + esc(t.title) + '</div>' +
     '<div class="text-xs text-muted mt-1">Jami ' + t.questionCount + ' ta savol</div></div>' +
     '<div class="timer">⏱ ' + fmtCountdown(t.deadline) + '</div></div>';
+
+  if (t.imageData) {
+    html += '<div class="test-image-box" onclick="openTestLightbox(\'' + t.id + '\')">' +
+      '<img src="' + t.imageData + '" alt="Test rasmi">' +
+      '<div class="test-image-caption">🔍 Kattalashtirish uchun bosing</div>' +
+    '</div>';
+  }
 
   var correctCount = 0;
   if (expired || existing) {
@@ -812,10 +1285,10 @@ function renderAnswerSheet() {
   var percent = Math.round((correctCount / t.questionCount) * 100);
 
   if (expired || existing) {
-    html += '<div style="background:#ecfdf5; border:2px solid #10b981; border-radius:16px; padding:20px; margin-bottom:24px;">' +
+    html += '<div style="background:rgba(16,185,129,.15); border:2px solid #10b981; border-radius:16px; padding:20px; margin-bottom:24px;">' +
       '<div class="text-xs text-bold text-green mb-1">NATIJA</div>' +
       '<div style="display:flex; align-items:baseline; gap:10px;">' +
-        '<div style="font-size:28px; font-weight:900; color:#0f172a;">' + correctCount + ' / ' + t.questionCount + ' ball</div>' +
+        '<div style="font-size:28px; font-weight:900;">' + correctCount + ' / ' + t.questionCount + ' ball</div>' +
         '<div style="font-size:18px; font-weight:800; color:#059669;">' + percent + '%</div>' +
       '</div>' +
       '<div class="text-xs text-muted mt-1">Test savollari: ' + correctCount + ' / ' + t.questionCount + ' ta to\'g\'ri</div>' +
@@ -904,7 +1377,7 @@ function payFine(id) {
   saveState(); renderAll(); toast("To'landi: " + paid.toLocaleString() + " UZS", "success");
 }
 
-/* ================= CHECK DEADLINES ================= */
+/* ================= DEADLINES & CLOCK ================= */
 function checkDeadlines() {
   var now = Date.now(), dispatched = 0;
   state.tests.forEach(function(t){
@@ -928,9 +1401,18 @@ function checkDeadlines() {
   if (dispatched > 0) { saveState(); if (state.currentUser) renderAll(); }
 }
 
-/* ================= INIT ================= */
 function tick() {
-  var c = $('headerClock'); if (c) c.textContent = new Date().toLocaleTimeString('uz-UZ');
+  var d = new Date();
+  var timeStr = d.toLocaleTimeString('uz-UZ', {hour:'2-digit',minute:'2-digit'});
+  var secStr = d.toLocaleTimeString('uz-UZ');
+  var days = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+  var dayName = days[d.getDay()];
+
+  var c = $('headerClock'); if (c) c.textContent = secStr;
+  var mc = $('mobileHeaderClock'); if (mc) mc.textContent = timeStr;
+  var msc = $('mSidebarClock'); if (msc) msc.textContent = timeStr;
+  var msd = $('mSidebarDay'); if (msd) msd.textContent = dayName;
+
   try { checkDeadlines(); } catch(e) {}
 }
 
@@ -938,6 +1420,7 @@ function init() {
   loadState(); setDeadline(5); renderQB();
   $('loginUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('loginPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+  $('lockPassInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlockScreen(); });
 
   if (state.currentUser && state.currentUser.role === 'teacher') enterApp();
   else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
