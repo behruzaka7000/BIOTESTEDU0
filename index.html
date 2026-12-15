@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioTest Edu</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#0f172a;min-height:100vh;line-height:1.5}
+  button{font-family:inherit;cursor:pointer;border:none;transition:all .15s}
+  input,select,textarea{font-family:inherit;font-size:14px}
+
+  /* LOGIN & SETUP */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(16,185,129,.15);padding:32px;max-width:440px;width:100%}
+  .logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#10b981,#0d9488);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff}
+  .login-card h1{text-align:center;font-size:24px;margin-bottom:4px}
+  .login-card h1 span{color:#10b981}
+  .subtitle{text-align:center;font-size:13px;color:#64748b;margin-bottom:24px}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}
+  .form-group input{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;outline:none;transition:border .15s}
+  .form-group input:focus{border-color:#10b981}
+  .error-msg{background:#fef2f2;color:#dc2626;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:12px;border:1px solid #fecaca}
+  .btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;font-weight:700;font-size:15px;border-radius:12px}
+  .btn-primary:hover{opacity:.92}
+  .setup-badge{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;margin-bottom:18px}
+
+  /* APP */
+  #appScreen{min-height:100vh;display:flex;flex-direction:column}
+  header.app-header{background:#fff;border-bottom:1px solid #d1fae5;box-shadow:0 2px 8px rgba(0,0,0,.03);position:sticky;top:0;z-index:10}
+  .header-inner{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-icon{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#10b981,#0d9488);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .brand h1{font-size:18px;font-weight:800}
+  .brand h1 span{color:#10b981}
+  .brand p{font-size:12px;color:#64748b}
+  .user-info{display:flex;align-items:center;gap:10px;font-size:13px}
+  .user-info strong{font-weight:700}
+  .btn-logout{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700}
+
+  .tabs{max-width:1200px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto}
+  .tab-btn{background:#f1f5f9;color:#475569;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .tab-btn.active{background:#10b981;color:#fff}
+
+  main{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:20px 16px}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* CARDS */
+  .card{background:#fff;border-radius:16px;border:1px solid #d1fae5;padding:20px;margin-bottom:16px}
+  .card-title{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .grid{display:grid;gap:12px}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .grid-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  @media(min-width:900px){.layout-2{display:grid;grid-template-columns:1fr 2fr;gap:16px}}
+
+  /* STATS */
+  .stat-box{background:#fff;border:1px solid #d1fae5;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px}
+  .stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .stat-label{font-size:12px;color:#64748b;font-weight:600}
+  .stat-value{font-size:22px;font-weight:900;color:#0f172a}
+  .bg-emerald{background:#d1fae5;color:#059669}
+  .bg-teal{background:#ccfbf1;color:#0d9488}
+  .bg-amber{background:#fef3c7;color:#d97706}
+  .bg-rose{background:#ffe4e6;color:#e11d48}
+
+  /* INPUTS */
+  .input-full{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:10px;outline:none;font-size:13px;background:#fff}
+  .input-full:focus{border-color:#10b981}
+  .label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+
+  /* BUTTONS */
+  .btn{padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700}
+  .btn-green{background:#10b981;color:#fff}
+  .btn-red{background:#e11d48;color:#fff}
+  .btn-amber{background:#f59e0b;color:#fff}
+  .btn-gray{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .btn-sm{padding:6px 10px;font-size:11px}
+  .btn-xs{padding:4px 8px;font-size:10px}
+  .btn-block{width:100%}
+
+  /* TEST CARD */
+  .test-item{padding:14px;border:2px solid #f1f5f9;border-radius:14px;margin-bottom:10px;cursor:pointer;transition:all .15s;background:#fff}
+  .test-item.selected{border-color:#10b981;background:#f0fdf4}
+  .badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700}
+  .badge-green{background:#d1fae5;color:#059669}
+  .badge-gray{background:#e2e8f0;color:#475569}
+
+  /* QUESTION (Natija ko'rinishi) */
+  .q-result-card{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border:2px solid #a7f3d0;border-radius:12px;margin-bottom:12px}
+  .q-result-left{display:flex;align-items:center;gap:12px}
+  .q-check-icon{width:32px;height:32px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .q-check-icon.wrong{background:#ef4444}
+  .q-label{font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+  .q-answer-box{background:#fff;border:2px solid #64748b;border-radius:6px;padding:4px 20px;font-weight:800;font-size:16px;color:#0f172a}
+
+  /* TAKING TEST OPTIONS */
+  .question-block{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
+  .question-text{font-size:14px;font-weight:800;color:#0f172a;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+  .options{display:flex;gap:8px;flex-wrap:wrap}
+  .opt-btn{width:48px;height:48px;border-radius:12px;background:#fff;border:2px solid #e2e8f0;color:#475569;font-weight:800;font-size:16px;transition:all .15s}
+  .opt-btn.selected{background:#10b981;color:#fff;border-color:#10b981;transform:scale(1.05)}
+
+  /* TABLE */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 8px;font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;border-bottom:1px solid #f1f5f9}
+  td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+
+  /* LEADERBOARD */
+  .rank-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:8px;background:#fff}
+  .rank-row.top1{background:#fef3c7;border-color:#fcd34d}
+  .rank-row.top2{background:#f1f5f9;border-color:#cbd5e1}
+  .rank-row.top3{background:#fef3c7;border-color:#fbbf24}
+  .rank-badge{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;background:#e2e8f0;color:#475569}
+
+  /* MISC */
+  .toast{position:fixed;top:16px;right:16px;background:#0f172a;color:#fff;padding:14px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:9999;max-width:340px;transition:all .3s}
+  .toast.success{background:#059669}.toast.error{background:#dc2626}.toast.warning{background:#d97706}
+  .empty-state{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .flex-gap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mt-2{margin-top:8px}.mt-4{margin-top:16px}.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}
+  .text-sm{font-size:13px}.text-xs{font-size:11px}.text-muted{color:#64748b}.text-bold{font-weight:700}
+  .text-green{color:#059669}.text-red{color:#dc2626}.text-amber{color:#d97706}
+  .coin-badge{background:#fef3c7;color:#b45309;padding:4px 10px;border-radius:8px;font-weight:800;font-size:13px;border:1px solid #fcd34d;display:inline-block}
+  .timer{background:#0f172a;color:#10b981;padding:8px 14px;border-radius:10px;font-family:monospace;font-size:13px;font-weight:700;display:inline-block}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
+  .modal-overlay.active{display:flex}
+  .modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-title{font-size:18px;font-weight:800}
+  .modal-close{background:#f1f5f9;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#64748b}
+
+  /* CUSTOM RADIO */
+  .radio-group{display:flex;gap:6px}
+  .radio-label{cursor:pointer}
+  .radio-label input{display:none}
+  .radio-box{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:2px solid #cbd5e1;border-radius:8px;font-weight:800;font-size:14px;color:#64748b;transition:all .15s}
+  .radio-label input:checked + .radio-box{background:#10b981;border-color:#10b981;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / FIRST-TIME TEACHER SETUP -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">🧬</div>
+    <h1>BioTest <span>Edu</span></h1>
+    <p class="subtitle" id="loginSubtitle">Biologiya test, coin, jarima va reyting</p>
+
+    <!-- Oddiy kirish formasi -->
+    <div id="loginFormBox">
+      <div class="form-group">
+        <label>Login</label>
+        <input type="text" id="loginUser" placeholder="Loginingizni kiriting" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Parol</label>
+        <input type="password" id="loginPass" placeholder="Parolingizni kiriting" autocomplete="current-password">
+      </div>
+      <div id="loginError" class="error-msg" style="display:none;"></div>
+      <button class="btn-primary" onclick="doLogin()">Tizimga kirish</button>
+    </div>
+
+    <!-- Birinchi marta Ustoz sozlashi -->
+    <div id="setupFormBox" style="display:none;">
+      <div class="setup-badge">🚀 Birinchi marta boshlash — O'qituvchi profilingizni yarating</div>
+      <div class="form-group">
+        <label>O'qituvchining ismi / familiyasi</label>
+        <input type="text" id="setupName" placeholder="Masalan: Aziza Karimova">
+      </div>
+      <div class="form-group">
+        <label>Ustoz uchun Login</label>
+        <input type="text" id="setupUser" placeholder="Masalan: ustoz">
+      </div>
+      <div class="form-group">
+        <label>Ustoz uchun Parol</label>
+        <input type="password" id="setupPass" placeholder="Parol o'ylab toping">
+      </div>
+      <div id="setupError" class="error-msg" style="display:none;"></div>
+      <button class="btn-primary" onclick="completeTeacherSetup()">✅ Boshlash va Ustoz kabinetiga kirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" style="display:none;">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🧬</div>
+        <div><h1>BioTest <span>Edu</span></h1><p id="headerRole">—</p></div>
+      </div>
+      <div class="user-info">
+        <strong id="headerName">—</strong>
+        <span id="headerClock" style="font-family:monospace;color:#10b981;font-weight:700;">--:--:--</span>
+        <button class="btn-logout" onclick="doLogout()">Chiqish</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn" id="tabStudent" onclick="showTab('student')">📚 Testlarim</button>
+      <button class="tab-btn" id="tabTeacher" onclick="showTab('teacher')">👨‍🏫 Ustoz kabineti</button>
+      <button class="tab-btn" id="tabCoin" onclick="showTab('coin')">🪙 Coin</button>
+      <button class="tab-btn" id="tabFine" onclick="showTab('fine')">💸 Jarima</button>
+      <button class="tab-btn" id="tabAdmin" onclick="showTab('admin')">🏆 Reyting</button>
+      <button class="tab-btn" id="tabSms" onclick="showTab('sms')">📱 SMS</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STUDENT VIEW -->
+    <div id="viewStudent" class="view">
+      <div class="card" style="background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;border:none;">
+        <h2 id="stuWelcome" style="font-size:20px;font-weight:800;margin-bottom:6px;">Xush kelibsiz!</h2>
+        <p id="stuInfo" style="font-size:13px;opacity:.9;"></p>
+      </div>
+
+      <div class="grid grid-3 mb-4">
+        <div class="stat-box"><div class="stat-icon bg-amber">🪙</div><div><div class="stat-label">Coinlarim</div><div class="stat-value" id="stuCoins">0</div></div></div>
+        <div class="stat-box"><div class="stat-icon bg-rose">💰</div><div><div class="stat-label">Jarima</div><div class="stat-value text-red" id="stuFine">0 UZS</div></div></div>
+        <div class="stat-box"><div class="stat-icon bg-emerald">🏅</div><div><div class="stat-label">Reyting</div><div class="stat-value text-green" id="stuRank">—</div></div></div>
+      </div>
+
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <div class="card-title">📋 Mavjud testlar</div>
+            <div id="stuTestList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">💸 Jarimalarim</div>
+            <div id="stuFines"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="stuSheet">
+            <div class="empty-state">Testni tanlang</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEACHER VIEW -->
+    <div id="viewTeacher" class="view">
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <div class="card-title">➕ Yangi test kaliti yaratish</div>
+            <p class="text-xs text-muted mb-4">Savol matni yozilmaydi — faqat A, B, C, D to'g'ri javoblar belgilanadi.</p>
+
+            <div class="mb-2"><label class="label">Test nomi / Mavzu</label><input type="text" class="input-full" id="tTitle" placeholder="Masalan: 17-dars. 8-bob A varianti"></div>
+            <div class="grid grid-2 mb-2">
+              <div><label class="label">Savollar soni</label>
+                <select class="input-full" id="tCount" onchange="renderQB()">
+                  <option value="5">5 ta</option>
+                  <option value="10" selected>10 ta</option>
+                  <option value="20">20 ta</option>
+                </select>
+              </div>
+              <div><label class="label">Tezkor muddat</label><button class="btn btn-amber btn-block" onclick="setDeadline(5)">⏱ +5 daqiqa</button></div>
+            </div>
+            <div class="mb-2"><label class="label">Oxirgi muddat</label><input type="datetime-local" class="input-full" id="tDeadline"></div>
+
+            <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:12px;">
+              <label class="label mb-2">To'g'ri javoblar kaliti (A, B, C, D):</label>
+              <div id="qBuilder" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <button class="btn btn-green btn-block" onclick="createTest()">✅ Testni saqlash va faollashtirish</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Mavjud testlar</div>
+            <div id="teacherTests"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">👤 Yangi o'quvchi qo'shish (Login-Parol)</div>
+            <div class="grid grid-2 mb-2">
+              <input type="text" class="input-full" id="newName" placeholder="Ism familiya">
+              <input type="text" class="input-full" id="newPhone" placeholder="+998 90 123 45 67">
+              <input type="text" class="input-full" id="newLogin" placeholder="Login">
+              <div class="flex-gap">
+                <input type="text" class="input-full" id="newPass" placeholder="Parol" style="flex:1;">
+                <button class="btn btn-gray btn-sm" onclick="genPass()">🎲</button>
+              </div>
+            </div>
+            <button class="btn btn-green btn-block" onclick="addStudent()">+ O'quvchini yaratish</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">👥 O'quvchilar va Natijalar</div>
+            <div class="mb-2">
+              <label class="label">Testni tanlang</label>
+              <select class="input-full" id="filterTest" onchange="renderStudentsTable()"></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>O'quvchi</th><th>Login/Parol</th><th>Natija</th><th>Amal</th></tr>
+                </thead>
+                <tbody id="studentsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COIN VIEW -->
+    <div id="viewCoin" class="view">
+      <div class="card">
+        <div class="card-title">🪙 Coin boshqaruvi</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>O'quvchi</th><th>Hozirgi coin</th><th>Amallar</th></tr></thead>
+            <tbody id="coinTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINE VIEW -->
+    <div id="viewFine" class="view">
+      <div class="card">
+        <div class="card-title">💸 Jarima boshqaruvi</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>O'quvchi</th><th>Hozirgi jarima</th><th>Amallar</th></tr></thead>
+            <tbody id="fineTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="viewAdmin" class="view">
+      <div class="card" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;margin-bottom:16px;">
+        <h2 style="font-size:20px;font-weight:800;">🏆 O'quvchilar Reytingi</h2>
+      </div>
+      <div class="card">
+        <div id="leaderboard"></div>
+      </div>
+    </div>
+
+    <!-- SMS VIEW -->
+    <div id="viewSms" class="view">
+      <div class="card">
+        <div class="card-title">📱 SMS Xabarnomalar</div>
+        <div id="smsList"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="actionModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Amal</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="flex-gap mt-4" style="justify-content:flex-end;">
+      <button class="btn btn-gray" onclick="closeModal()">Bekor qilish</button>
+      <button class="btn btn-green" id="modalConfirmBtn" onclick="confirmModal()">Tasdiqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= STATE ================= */
+var STORAGE_KEY = 'biotest_v7';
+var state = null;
+var draftAnswers = {};
+var modalContext = null;
+
+function freshState() {
+  var now = Date.now();
+  var active = new Date(now + 24*60*60*1000).toISOString();
+  return {
+    teacher: null, // Birinchi marta ustoz o'zi yaratadi
+    currentUser: null,
+    activeTab: 'teacher',
+    selectedTestId: 'test-1',
+    students: [],
+    tests: [
+      { id:'test-1', title:"17-dars. 8-bob A varianti", questionCount:5,
+        answerKey: {1:'A', 2:'B', 3:'C', 4:'C', 5:'C'},
+        deadline: active, processed: false, createdAt: new Date(now).toISOString()
+      }
+    ],
+    submissions: [],
+    smsLogs: [],
+    transactions: []
+  };
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+    else state = freshState();
+    if (!state || typeof state !== 'object') state = freshState();
+    if (!state.tests) state.tests = [];
+    if (!state.students) state.students = [];
+    if (!state.submissions) state.submissions = [];
+    if (!state.smsLogs) state.smsLogs = [];
+    if (!state.transactions) state.transactions = [];
+  } catch(e) { state = freshState(); }
+}
+
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function findStudent(id) { for (var i = 0; i < state.students.length; i++) if (state.students[i].id === id) return state.students[i]; return null; }
+function getStudent() { if (!state.currentUser || state.currentUser.role !== 'student') return null; return findStudent(state.currentUser.studentId); }
+
+function toast(msg, type) {
+  type = type || 'info';
+  var t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 300); }, 3000);
+}
+
+function fmtCountdown(iso) {
+  var diff = new Date(iso).getTime() - Date.now();
+  if (diff <= 0) return 'Tugagan';
+  var s = Math.floor(diff/1000), d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  var p = function(n){ return String(n).padStart(2,'0'); };
+  return d > 0 ? d + 'k ' + p(h) + ':' + p(m) : p(h) + ':' + p(m) + ':' + p(sec);
+}
+
+/* ================= FIRST-TIME SETUP & LOGIN ================= */
+function refreshLoginScreen() {
+  var hasTeacher = state.teacher && state.teacher.username && state.teacher.password;
+  if (!hasTeacher) {
+    $('loginFormBox').style.display = 'none';
+    $('setupFormBox').style.display = 'block';
+    $('loginSubtitle').textContent = "Tizimni birinchi marta sozlash";
+  } else {
+    $('loginFormBox').style.display = 'block';
+    $('setupFormBox').style.display = 'none';
+    $('loginSubtitle').textContent = "Biologiya test, coin, jarima va reyting";
+  }
+}
+
+function completeTeacherSetup() {
+  var name = ($('setupName').value || '').trim();
+  var u = ($('setupUser').value || '').trim().toLowerCase();
+  var p = ($('setupPass').value || '').trim();
+  var err = $('setupError');
+
+  if (!name || !u || !p) {
+    err.textContent = "Iltimos, barcha maydonlarni to'ldiring!";
+    err.style.display = 'block';
+    return;
+  }
+  if (u.length < 3 || p.length < 4) {
+    err.textContent = "Login kamida 3 ta, parol kamida 4 ta belgidan iborat bo'lsin!";
+    err.style.display = 'block';
+    return;
+  }
+
+  state.teacher = { fullName: name, username: u, password: p };
+  state.currentUser = { role: 'teacher' };
+  state.activeTab = 'teacher';
+  saveState();
+  err.style.display = 'none';
+  enterApp();
+  toast("Ustoz profili yaratildi va tizim boshlandi!", "success");
+}
+
+function doLogin() {
+  var u = ($('loginUser').value || '').trim().toLowerCase();
+  var p = ($('loginPass').value || '').trim();
+  var errBox = $('loginError');
+  if (!u || !p) { errBox.textContent = 'Login va parolni kiriting!'; errBox.style.display = 'block'; return; }
+
+  if (state.teacher && u === state.teacher.username.toLowerCase() && p === state.teacher.password) {
+    state.currentUser = { role: 'teacher' };
+    state.activeTab = 'teacher';
+    saveState(); errBox.style.display = 'none';
+    $('loginUser').value = ''; $('loginPass').value = '';
+    enterApp(); return;
+  }
+
+  for (var i = 0; i < state.students.length; i++) {
+    var s = state.students[i];
+    if (s.username.toLowerCase() === u && s.password === p) {
+      state.currentUser = { role: 'student', studentId: s.id };
+      state.activeTab = 'student';
+      saveState(); errBox.style.display = 'none';
+      $('loginUser').value = ''; $('loginPass').value = '';
+      enterApp(); return;
+    }
+  }
+
+  errBox.textContent = "Login yoki parol noto'g'ri!";
+  errBox.style.display = 'block';
+}
+
+function doLogout() {
+  state.currentUser = null;
+  saveState();
+  $('appScreen').style.display = 'none';
+  $('loginScreen').style.display = 'flex';
+  refreshLoginScreen();
+}
+
+function enterApp() {
+  $('loginScreen').style.display = 'none';
+  $('appScreen').style.display = 'flex';
+  var isTeacher = state.currentUser.role === 'teacher';
+  if (isTeacher) {
+    $('headerName').textContent = state.teacher.fullName;
+    $('headerRole').textContent = "Ustoz boshqaruv paneli";
+    ['tabStudent'].forEach(function(t){ $(t).style.display = 'none'; });
+    ['tabTeacher','tabCoin','tabFine','tabAdmin','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+  } else {
+    var s = getStudent();
+    $('headerName').textContent = s ? s.name : "O'quvchi";
+    $('headerRole').textContent = "Login: " + (s ? s.username : '');
+    ['tabTeacher','tabCoin','tabFine','tabAdmin'].forEach(function(t){ $(t).style.display = 'none'; });
+    ['tabStudent','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+  }
+  showTab(state.activeTab);
+}
+
+function showTab(name) {
+  if (!state.currentUser) return;
+  var isTeacher = state.currentUser.role === 'teacher';
+  if (!isTeacher && (name === 'teacher' || name === 'admin' || name === 'coin' || name === 'fine')) name = 'student';
+  state.activeTab = name; saveState();
+
+  ['student','teacher','admin','sms','coin','fine'].forEach(function(t){
+    var v = $('view' + t.charAt(0).toUpperCase() + t.slice(1));
+    var b = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (v) v.classList.toggle('active', t === name);
+    if (b) b.classList.toggle('active', t === name);
+  });
+  renderAll();
+}
+
+/* ================= MODALS (COIN & FINE) ================= */
+function openCoinModal(studentId, action) {
+  var s = findStudent(studentId); if (!s) return;
+  modalContext = { type: 'coin', action: action, studentId: studentId };
+  $('modalTitle').textContent = action === 'add' ? "🪙 Coin qo'shish" : "🪙 Coin ayirish";
+  $('modalConfirmBtn').className = 'btn ' + (action === 'add' ? 'btn-green' : 'btn-red');
+  var btns = action === 'add'
+    ? '<button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=10">+10</button><button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=50">+50</button>'
+    : '<button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=10">-10</button><button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=50">-50</button>';
+  $('modalBody').innerHTML = '<div class="mb-2"><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">Hozirgi coin: ' + (s.coins || 0) + '</div></div>' +
+    '<div class="form-group"><label class="label">Miqdor</label><input type="number" class="input-full" id="mAmt" placeholder="50" min="1"></div>' +
+    '<div class="flex-gap mb-4">' + btns + '</div>' +
+    '<div class="form-group"><label class="label">Sabab</label><input type="text" class="input-full" id="mReason" placeholder="Darsda faollik..."></div>';
+  $('actionModal').classList.add('active'); setTimeout(function(){ $('mAmt').focus(); }, 100);
+}
+
+function openFineModal(studentId, action) {
+  var s = findStudent(studentId); if (!s) return;
+  modalContext = { type: 'fine', action: action, studentId: studentId };
+  if (action === 'add') {
+    $('modalTitle').textContent = "💸 Jarima yozish"; $('modalConfirmBtn').className = 'btn btn-red';
+    $('modalBody').innerHTML = '<div class="mb-2"><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">Hozirgi jarima: ' + (s.fine || 0).toLocaleString() + ' UZS</div></div>' +
+      '<div class="form-group"><label class="label">Miqdor (UZS)</label><input type="number" class="input-full" id="mAmt" placeholder="5000" min="1"></div>' +
+      '<div class="flex-gap mb-4"><button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=5000">5,000</button><button class="btn btn-gray btn-sm" onclick="$(\'mAmt\').value=10000">10,000</button></div>' +
+      '<div class="form-group"><label class="label">Sabab</label><input type="text" class="input-full" id="mReason" placeholder="Vazifa qilinmagan..."></div>';
+    $('actionModal').classList.add('active'); setTimeout(function(){ $('mAmt').focus(); }, 100);
+  } else {
+    if ((s.fine || 0) <= 0) { toast("Jarima yo'q", "info"); return; }
+    $('modalTitle').textContent = "💳 Jarimani to'lash / ayirish"; $('modalConfirmBtn').className = 'btn btn-green';
+    $('modalBody').innerHTML = '<div class="mb-4"><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">Hozirgi jarima: <strong class="text-red">' + (s.fine || 0).toLocaleString() + ' UZS</strong></div></div>' +
+      '<div class="form-group"><label class="label">To\'lanadigan miqdor</label><input type="number" class="input-full" id="mAmt" value="' + s.fine + '" min="1" max="' + s.fine + '"></div>';
+    $('actionModal').classList.add('active'); setTimeout(function(){ $('mAmt').focus(); }, 100);
+  }
+}
+
+function closeModal() { $('actionModal').classList.remove('active'); modalContext = null; }
+
+function confirmModal() {
+  if (!modalContext) return;
+  var s = findStudent(modalContext.studentId); if (!s) return;
+  var amt = parseInt($('mAmt').value, 10);
+  var reason = $('mReason') ? $('mReason').value.trim() : '';
+
+  if (isNaN(amt) || amt <= 0) { toast("Miqdorni to'g'ri kiriting", "warning"); return; }
+
+  if (modalContext.type === 'coin') {
+    if (modalContext.action === 'add') {
+      s.coins = (s.coins||0) + amt;
+      state.transactions.unshift({ id:'tx-'+Date.now(), studentId:s.id, type:'coin_add', amount:amt, reason:reason||"Qo'shildi", date:new Date().toISOString() });
+      toast("+" + amt + " coin!", "success");
+    } else {
+      if ((s.coins||0) < amt) { toast("Coin yetarli emas!", "warning"); return; }
+      s.coins -= amt;
+      state.transactions.unshift({ id:'tx-'+Date.now(), studentId:s.id, type:'coin_deduct', amount:-amt, reason:reason||"Ayirildi", date:new Date().toISOString() });
+      toast("-" + amt + " coin!", "warning");
+    }
+  } else if (modalContext.type === 'fine') {
+    if (modalContext.action === 'add') {
+      s.fine = (s.fine||0) + amt;
+      state.transactions.unshift({ id:'tx-'+Date.now(), studentId:s.id, type:'fine_add', amount:amt, reason:reason||"Jarima", date:new Date().toISOString() });
+      toast("Jarima yozildi: " + amt.toLocaleString() + " UZS", "error");
+    } else {
+      if (amt > (s.fine||0)) amt = s.fine;
+      s.fine -= amt;
+      state.transactions.unshift({ id:'tx-'+Date.now(), studentId:s.id, type:'fine_paid', amount:-amt, reason:"Jarima to'landi", date:new Date().toISOString() });
+      toast("To'landi: " + amt.toLocaleString() + " UZS", "success");
+    }
+  }
+  saveState(); closeModal(); renderAll();
+}
+
+/* ================= RENDERING ================= */
+function renderAll() {
+  if (!state.currentUser) return;
+  if (state.currentUser.role === 'student') renderStudent();
+  else { renderTeacher(); renderCoinTab(); renderFineTab(); renderAdmin(); }
+  renderSms();
+}
+
+function renderCoinTab() {
+  var html = '';
+  state.students.forEach(function(s){
+    html += '<tr><td><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">' + esc(s.username) + '</div></td>' +
+      '<td><span class="coin-badge">🪙 ' + (s.coins || 0) + '</span></td>' +
+      '<td><div class="flex-gap"><button class="btn btn-green btn-sm" onclick="openCoinModal(\''+s.id+'\',\'add\')">+ Qo\'shish</button>' +
+      '<button class="btn btn-red btn-sm" onclick="openCoinModal(\''+s.id+'\',\'deduct\')">− Ayirish</button></div></td></tr>';
+  });
+  $('coinTbody').innerHTML = html || '<tr><td colspan="3" class="empty-state">Hozircha o\'quvchilar yo\'q</td></tr>';
+}
+
+function renderFineTab() {
+  var html = '';
+  state.students.forEach(function(s){
+    html += '<tr><td><div class="text-bold">' + esc(s.name) + '</div></td>' +
+      '<td>' + ((s.fine || 0) > 0 ? '<span class="text-red text-bold">' + s.fine.toLocaleString() + ' UZS</span>' : '<span class="text-green text-bold">Yo\'q ✓</span>') + '</td>' +
+      '<td><div class="flex-gap"><button class="btn btn-red btn-sm" onclick="openFineModal(\''+s.id+'\',\'add\')">+ Jarima</button>' +
+      ((s.fine||0)>0?'<button class="btn btn-green btn-sm" onclick="openFineModal(\''+s.id+'\',\'pay\')">− To\'lash</button>':'') + '</div></td></tr>';
+  });
+  $('fineTbody').innerHTML = html || '<tr><td colspan="3" class="empty-state">Hozircha o\'quvchilar yo\'q</td></tr>';
+}
+
+function renderQB() {
+  var count = parseInt($('tCount').value, 10) || 10;
+  var grid = $('qBuilder');
+  var html = '';
+  for (var i = 1; i <= count; i++) {
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">' +
+      '<span style="font-size:12px; font-weight:800; color:#475569;">SAVOL ' + i + '</span>' +
+      '<div class="radio-group">';
+    ['A','B','C','D'].forEach(function(o){
+      html += '<label class="radio-label"><input type="radio" name="k'+i+'" value="'+o+'" '+(o==='A'?'checked':'')+'>' +
+        '<div class="radio-box">'+o+'</div></label>';
+    });
+    html += '</div></div>';
+  }
+  grid.innerHTML = html;
+}
+
+function setDeadline(min) {
+  var target = new Date(Date.now() + min * 60000);
+  var tz = target.getTimezoneOffset() * 60000;
+  $('tDeadline').value = new Date(target - tz).toISOString().slice(0, 16);
+}
+
+function createTest() {
+  var title = $('tTitle').value.trim();
+  var count = parseInt($('tCount').value, 10);
+  var dl = $('tDeadline').value;
+  if (!title || !dl) { toast("Test nomi va muddatni kiriting!", "warning"); return; }
+
+  var answerKey = {};
+  for (var i = 1; i <= count; i++) {
+    var chk = document.querySelector('input[name="k' + i + '"]:checked');
+    answerKey[i] = chk ? chk.value : 'A';
+  }
+
+  state.tests.unshift({
+    id:'test-' + Date.now(), title:title, questionCount:count, answerKey:answerKey,
+    deadline:new Date(dl).toISOString(), processed:false, createdAt:new Date().toISOString()
+  });
+  state.selectedTestId = state.tests[0].id;
+  saveState(); $('tTitle').value = ''; setDeadline(5); renderAll();
+  toast('Test yaratildi!', "success");
+}
+
+function genPass() { $('newPass').value = String(Math.floor(1000 + Math.random() * 9000)); }
+
+function addStudent() {
+  var name = $('newName').value.trim(), phone = $('newPhone').value.trim();
+  var username = $('newLogin').value.trim().toLowerCase(), password = $('newPass').value.trim();
+  if (!name || !username || !password) { toast("Ma'lumotlarni to'ldiring!", "warning"); return; }
+  if (state.teacher && username === state.teacher.username.toLowerCase()) { toast("Bu login ustozga tegishli!", "error"); return; }
+  if (state.students.some(function(s){ return s.username.toLowerCase() === username; })) { toast("Login band!", "error"); return; }
+
+  state.students.push({ id:'stu-' + Date.now(), name:name, phone:phone || '—', username:username, password:password, teacherScore:5, coins:0, fine:0 });
+  saveState(); $('newName').value = ''; $('newPhone').value = ''; $('newLogin').value = ''; $('newPass').value = '';
+  renderAll(); toast("O'quvchi yaratildi! Login: " + username + ", Parol: " + password, "success");
+}
+
+function renderTeacher() {
+  var th = '';
+  state.tests.forEach(function(t){
+    var expired = new Date(t.deadline).getTime() <= Date.now();
+    var subCnt = state.submissions.filter(function(s){ return s.testId === t.id; }).length;
+    th += '<div style="border:1px solid ' + (expired ? '#e2e8f0' : '#6ee7b7') + ';background:' + (expired ? '#f8fafc' : '#f0fdf4') + ';padding:12px;border-radius:10px;margin-bottom:8px;">' +
+      '<div class="flex-between mb-2"><div class="text-sm text-bold">' + esc(t.title) + '</div>' +
+      '<span class="badge ' + (expired ? 'badge-gray' : 'badge-green') + '">' + (expired ? 'Yakunlangan' : 'Faol') + '</span></div>' +
+      '<div class="flex-between text-xs"><span>Topshirganlar: <strong>' + subCnt + '</strong></span>' +
+      '<span style="font-family:monospace;color:#d97706;font-weight:700;">⏱ ' + fmtCountdown(t.deadline) + '</span></div>' +
+      (!expired ? '<button class="btn btn-amber btn-sm mt-2" onclick="expireTest(\'' + t.id + '\')">⏩ Tugatish</button>' : '') +
+      '</div>';
+  });
+  $('teacherTests').innerHTML = th || '<div class="empty-state">Testlar yo\'q</div>';
+
+  var fs = $('filterTest');
+  var cur = fs.value || (state.tests[0] ? state.tests[0].id : '');
+  fs.innerHTML = state.tests.map(function(t){ return '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('');
+  renderStudentsTable();
+}
+
+function renderStudentsTable() {
+  var fs = $('filterTest');
+  var selId = fs.value || (state.tests[0] ? state.tests[0].id : '');
+  var t = null;
+  for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === selId) { t = state.tests[i]; break; }
+
+  var html = '';
+  state.students.forEach(function(s){
+    var sub = t ? state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; }) : null;
+    var testCell = '<span class="text-muted text-xs" style="font-style:italic;">Topshirmagan</span>';
+    if (sub && t) {
+      var live = 0;
+      for (var q = 1; q <= t.questionCount; q++) if (sub.answers[q] === t.answerKey[q]) live++;
+      testCell = '<span class="badge badge-green">' + live + '/' + t.questionCount + ' (' + Math.round((live/t.questionCount)*100) + '%)</span>';
+    }
+    html += '<tr>' +
+      '<td><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">' + esc(s.phone) + '</div></td>' +
+      '<td><span style="font-family:monospace;background:#f1f5f9;padding:3px 6px;border-radius:6px;font-size:11px;">' + esc(s.username) + ' / ' + esc(s.password) + '</span></td>' +
+      '<td>' + testCell + '</td>' +
+      '<td><div class="flex-gap">' +
+      '<select onchange="setScore(\'' + s.id + '\', this.value)" class="input-full" style="width:auto;padding:4px 6px;font-size:11px;">' +
+      [2,3,4,5].map(function(sc){ return '<option value="' + sc + '"' + (s.teacherScore === sc ? ' selected' : '') + '>' + sc + ' ball</option>'; }).join('') +
+      '</select>' +
+      '<button class="btn btn-red btn-xs" onclick="deleteStudent(\'' + s.id + '\')">🗑</button>' +
+      '</div></td></tr>';
+  });
+  $('studentsTbody').innerHTML = html || '<tr><td colspan="4" class="empty-state">O\'quvchilar yo\'q. Tepadan yangi o\'quvchi qo\'shing.</td></tr>';
+}
+
+function setScore(id, score) {
+  var s = findStudent(id);
+  if (s) { s.teacherScore = parseInt(score,10); saveState(); }
+}
+
+function deleteStudent(id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  state.students = state.students.filter(function(x){ return x.id !== id; });
+  saveState(); renderAll();
+}
+
+function expireTest(id) {
+  var t = null; for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === id) { t = state.tests[i]; break; }
+  if (t) { t.deadline = new Date(Date.now() - 1000).toISOString(); checkDeadlines(); renderAll(); }
+}
+
+function renderAdmin() {
+  var sorted = state.students.slice().sort(function(a,b){ return (b.coins || 0) - (a.coins || 0); });
+  var html = '';
+  sorted.forEach(function(s, idx){
+    var rank = idx + 1;
+    var cls = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+    var icon = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+    html += '<div class="rank-row ' + cls + '">' +
+      '<div class="rank-badge">' + icon + '</div>' +
+      '<div style="flex:1;"><div class="text-bold">' + esc(s.name) + '</div><div class="text-xs text-muted">@' + esc(s.username) + '</div></div>' +
+      '<div class="text-right"><div class="text-amber text-bold">🪙 ' + (s.coins || 0) + '</div>' +
+      ((s.fine||0)>0 ? '<div class="text-xs text-red text-bold">' + s.fine.toLocaleString() + ' UZS jarima</div>' : '') +
+      '</div></div>';
+  });
+  $('leaderboard').innerHTML = html || '<div class="empty-state">Reyting uchun o\'quvchilar yo\'q</div>';
+}
+
+function renderSms() {
+  var isT = state.currentUser.role === 'teacher';
+  var stu = getStudent();
+  var visible = isT ? state.smsLogs : state.smsLogs.filter(function(s){ return stu && s.studentId === stu.id; });
+  var html = '';
+  if (visible.length === 0) html = '<div class="empty-state">Hozircha SMS yo\'q</div>';
+  else visible.forEach(function(sms){
+    html += '<div style="background:#0f172a;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px;">' +
+      '<div class="flex-between" style="border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:10px;">' +
+      '<div><div class="text-bold text-sm">' + esc(sms.studentName) + '</div><div class="text-xs text-green">' + esc(sms.phone) + '</div></div>' +
+      '<span class="badge badge-green">✓ Yuborildi</span></div>' +
+      '<div style="background:rgba(30,41,59,.9);border-radius:12px;padding:12px;font-size:13px;">' + esc(sms.message) + '</div></div>';
+  });
+  $('smsList').innerHTML = html;
+}
+
+/* ================= STUDENT & SHEET ================= */
+function renderStudent() {
+  var s = getStudent(); if (!s) return;
+  $('stuWelcome').textContent = "Xush kelibsiz, " + s.name + "!";
+  $('stuInfo').textContent = "Tel: " + s.phone;
+  $('stuCoins').textContent = s.coins || 0;
+  $('stuFine').textContent = (s.fine || 0).toLocaleString() + ' UZS';
+
+  var sorted = state.students.slice().sort(function(a,b){ return (b.coins||0) - (a.coins||0); });
+  var rank = 1; for (var i = 0; i < sorted.length; i++) if (sorted[i].id === s.id) { rank = i + 1; break; }
+  $('stuRank').textContent = '#' + rank;
+
+  var listHtml = '';
+  state.tests.forEach(function(t){
+    var expired = new Date(t.deadline).getTime() <= Date.now();
+    var sel = t.id === state.selectedTestId;
+    var sub = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
+    listHtml += '<div class="test-item ' + (sel ? 'selected' : '') + '" onclick="selectTest(\'' + t.id + '\')">' +
+      '<div class="flex-between mb-2"><span class="badge ' + (expired ? 'badge-gray' : 'badge-green') + '">' + (expired ? 'Tugagan' : 'Faol') + '</span>' +
+      '<span class="text-xs text-muted">' + t.questionCount + ' savol</span></div>' +
+      '<div class="text-bold text-sm">' + esc(t.title) + '</div>' +
+      '<div class="flex-between mt-2 text-xs"><span style="font-family:monospace;' + (expired ? 'color:#94a3b8' : 'color:#d97706') + ';">⏱ ' + fmtCountdown(t.deadline) + '</span>' +
+      (sub ? '<span class="text-green text-bold">✓ Topshirilgan</span>' : '') + '</div></div>';
+  });
+  $('stuTestList').innerHTML = listHtml || '<div class="empty-state">Hozircha testlar yo\'q</div>';
+
+  if (s.fine > 0) {
+    $('stuFines').innerHTML = '<div style="background:#ffe4e6;border:1px solid #fda4af;padding:12px;border-radius:10px;">' +
+      '<div class="flex-between mb-2"><div><div class="text-sm text-bold text-red">Jarima</div></div>' +
+      '<div style="font-size:20px;font-weight:900;color:#e11d48;">' + s.fine.toLocaleString() + ' UZS</div></div>' +
+      '<button class="btn btn-red btn-block mt-2" onclick="payFine(\'' + s.id + '\')">💳 To\'lash</button></div>';
+  } else {
+    $('stuFines').innerHTML = '<div class="empty-state" style="padding:20px;background:#f0fdf4;border-radius:10px;border:1px solid #a7f3d0;"><div class="text-green text-bold">Jarimangiz yo\'q! ✅</div></div>';
+  }
+  renderAnswerSheet();
+}
+
+function selectTest(id) { state.selectedTestId = id; saveState(); renderStudent(); }
+
+function renderAnswerSheet() {
+  var s = getStudent();
+  var sheet = $('stuSheet');
+  var t = null;
+  for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === state.selectedTestId) { t = state.tests[i]; break; }
+  if (!t) { sheet.innerHTML = '<div class="empty-state">Testni tanlang</div>'; return; }
+
+  var expired = new Date(t.deadline).getTime() <= Date.now();
+  var existing = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
+  var key = s.id + '_' + t.id;
+  if (!draftAnswers[key] && existing) draftAnswers[key] = Object.assign({}, existing.answers);
+  var cur = draftAnswers[key] || {};
+
+  var html = '<div class="flex-between mb-4" style="border-bottom:1px solid #e2e8f0;padding-bottom:14px;">' +
+    '<div><div style="font-size:18px;font-weight:800;">' + esc(t.title) + '</div>' +
+    '<div class="text-xs text-muted mt-1">Jami ' + t.questionCount + ' ta savol</div></div>' +
+    '<div class="timer">⏱ ' + fmtCountdown(t.deadline) + '</div></div>';
+
+  var correctCount = 0;
+  if (expired || existing) {
+    for (var q = 1; q <= t.questionCount; q++) {
+      if (cur[q] === t.answerKey[q]) correctCount++;
+    }
+  }
+  var percent = Math.round((correctCount / t.questionCount) * 100);
+
+  if (expired || existing) {
+    html += '<div style="background:#ecfdf5; border:2px solid #10b981; border-radius:16px; padding:20px; margin-bottom:24px;">' +
+      '<div class="text-xs text-bold text-green mb-1">NATIJA</div>' +
+      '<div style="display:flex; align-items:baseline; gap:10px;">' +
+        '<div style="font-size:28px; font-weight:900; color:#0f172a;">' + correctCount + ' / ' + t.questionCount + ' ball</div>' +
+        '<div style="font-size:18px; font-weight:800; color:#059669;">' + percent + '%</div>' +
+      '</div>' +
+      '<div class="text-xs text-muted mt-1">Test savollari: ' + correctCount + ' / ' + t.questionCount + ' ta to\'g\'ri</div>' +
+    '</div>';
+  }
+
+  for (var q = 1; q <= t.questionCount; q++) {
+    var correct = t.answerKey[q];
+    var chosen = cur[q] || '';
+
+    if (expired || existing) {
+      var isCorrect = (chosen === correct);
+      html += '<div class="q-result-card">' +
+        '<div class="q-result-left">' +
+          '<div class="q-check-icon ' + (isCorrect ? '' : 'wrong') + '">' + (isCorrect ? '✓' : '✕') + '</div>' +
+          '<div class="q-label">SAVOL ' + q + '</div>' +
+        '</div>' +
+        '<div class="q-answer-box">' + (chosen || '-') + '</div>' +
+      '</div>';
+    } else {
+      html += '<div class="question-block">' +
+        '<div class="question-text">SAVOL ' + q + '</div>' +
+        '<div class="options">';
+      ['A','B','C','D'].forEach(function(o){
+        var cls = 'opt-btn' + (o === chosen ? ' selected' : '');
+        html += '<button class="' + cls + '" onclick="pickOption(\'' + t.id + '\',' + q + ',\'' + o + '\')">' + o + '</button>';
+      });
+      html += '</div></div>';
+    }
+  }
+
+  if (!expired) {
+    var btnText = existing ? '📤 Javoblarni yangilash' : '📤 Javoblarni yuborish';
+    html += '<button class="btn btn-green btn-block mt-4" onclick="submitTest(\'' + t.id + '\')">' + btnText + '</button>';
+    if (existing) {
+      html += '<div class="text-xs text-center text-muted mt-2">Javoblar saqlangan. Muddat tugagach natija SMS bo\'lib boradi.</div>';
+    }
+  }
+
+  sheet.innerHTML = html;
+}
+
+function pickOption(testId, qNum, opt) {
+  var s = getStudent(); if (!s) return;
+  var key = s.id + '_' + testId;
+  if (!draftAnswers[key]) draftAnswers[key] = {};
+  draftAnswers[key][qNum] = opt;
+  renderAnswerSheet();
+}
+
+function submitTest(testId) {
+  var s = getStudent();
+  var t = null;
+  for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === testId) { t = state.tests[i]; break; }
+  if (!t || !s) return;
+
+  if (new Date(t.deadline).getTime() <= Date.now()) { toast("Muddat tugagan!", "error"); renderStudent(); return; }
+
+  var key = s.id + '_' + t.id;
+  var existing = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
+  var answers = draftAnswers[key] || {};
+
+  if (Object.keys(answers).length < t.questionCount) { toast("Barcha savollarni belgilang!", "warning"); return; }
+
+  var correctCount = 0;
+  for (var q = 1; q <= t.questionCount; q++) if (answers[q] === t.answerKey[q]) correctCount++;
+
+  if (existing) {
+    existing.answers = Object.assign({}, answers);
+    existing.correctCount = correctCount;
+    existing.submittedAt = new Date().toISOString();
+  } else {
+    state.submissions.push({
+      id:'sub-' + Date.now(), testId:testId, studentId:s.id,
+      answers:Object.assign({}, answers), submittedAt:new Date().toISOString(),
+      graded:true, correctCount:correctCount, smsSent:false
+    });
+  }
+  saveState(); renderAll(); toast("Javoblar qabul qilindi!", "success");
+}
+
+function payFine(id) {
+  var s = findStudent(id); if (!s || !s.fine) return;
+  var paid = s.fine; s.fine = 0;
+  state.transactions.unshift({ id:'tx-'+Date.now(), studentId:id, type:'fine_paid', amount:-paid, reason:"O'quvchi to'ladi", date:new Date().toISOString() });
+  saveState(); renderAll(); toast("To'landi: " + paid.toLocaleString() + " UZS", "success");
+}
+
+/* ================= CHECK DEADLINES ================= */
+function checkDeadlines() {
+  var now = Date.now(), dispatched = 0;
+  state.tests.forEach(function(t){
+    if (t.processed || new Date(t.deadline).getTime() > now) return;
+    t.processed = true;
+    state.submissions.filter(function(s){ return s.testId === t.id; }).forEach(function(sub){
+      if (sub.smsSent) return;
+      var stu = findStudent(sub.studentId);
+      if (stu) {
+        state.smsLogs.unshift({
+          id:'sms-' + Date.now() + '-' + Math.random().toString(36).substr(2,5),
+          studentId:stu.id, studentName:stu.name, phone:stu.phone,
+          sentAt:new Date().toISOString(),
+          message:"Assalomu alaykum, " + stu.name + "! \"" + t.title + "\" test muddati tugadi. Sizning natijangiz: " + sub.correctCount + " / " + t.questionCount + " to'g'ri."
+        });
+        sub.smsSent = true;
+        dispatched++;
+      }
+    });
+  });
+  if (dispatched > 0) { saveState(); if (state.currentUser) renderAll(); }
+}
+
+/* ================= INIT ================= */
+function tick() {
+  var c = $('headerClock'); if (c) c.textContent = new Date().toLocaleTimeString('uz-UZ');
+  try { checkDeadlines(); } catch(e) {}
+}
+
+function init() {
+  loadState(); setDeadline(5); renderQB();
+  $('loginUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+  $('loginPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+
+  refreshLoginScreen();
+
+  if (state.currentUser && state.currentUser.role === 'teacher' && state.teacher) enterApp();
+  else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
+  else { state.currentUser = null; saveState(); }
+
+  tick(); setInterval(tick, 1000);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
