@@ -10,7 +10,7 @@
   button{font-family:inherit;cursor:pointer;border:none;transition:all .15s}
   input,select,textarea{font-family:inherit;font-size:14px}
 
-  /* LOGIN & SETUP */
+  /* LOGIN */
   #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
   .login-card{background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(16,185,129,.15);padding:32px;max-width:440px;width:100%}
   .logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#10b981,#0d9488);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff}
@@ -24,7 +24,6 @@
   .error-msg{background:#fef2f2;color:#dc2626;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:12px;border:1px solid #fecaca}
   .btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;font-weight:700;font-size:15px;border-radius:12px}
   .btn-primary:hover{opacity:.92}
-  .setup-badge{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;margin-bottom:18px}
 
   /* APP */
   #appScreen{min-height:100vh;display:flex;flex-direction:column}
@@ -146,45 +145,23 @@
 </head>
 <body>
 
-<!-- LOGIN / FIRST-TIME TEACHER SETUP -->
+<!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-card">
     <div class="logo">🧬</div>
     <h1>BioTest <span>Edu</span></h1>
-    <p class="subtitle" id="loginSubtitle">Biologiya test, coin, jarima va reyting</p>
+    <p class="subtitle">Biologiya test, coin, jarima va reyting</p>
 
-    <!-- Oddiy kirish formasi -->
-    <div id="loginFormBox">
-      <div class="form-group">
-        <label>Login</label>
-        <input type="text" id="loginUser" placeholder="Loginingizni kiriting" autocomplete="username">
-      </div>
-      <div class="form-group">
-        <label>Parol</label>
-        <input type="password" id="loginPass" placeholder="Parolingizni kiriting" autocomplete="current-password">
-      </div>
-      <div id="loginError" class="error-msg" style="display:none;"></div>
-      <button class="btn-primary" onclick="doLogin()">Tizimga kirish</button>
+    <div class="form-group">
+      <label>Login</label>
+      <input type="text" id="loginUser" placeholder="Loginingizni kiriting" autocomplete="username">
     </div>
-
-    <!-- Birinchi marta Ustoz sozlashi -->
-    <div id="setupFormBox" style="display:none;">
-      <div class="setup-badge">🚀 Birinchi marta boshlash — O'qituvchi profilingizni yarating</div>
-      <div class="form-group">
-        <label>O'qituvchining ismi / familiyasi</label>
-        <input type="text" id="setupName" placeholder="Masalan: Aziza Karimova">
-      </div>
-      <div class="form-group">
-        <label>Ustoz uchun Login</label>
-        <input type="text" id="setupUser" placeholder="Masalan: ustoz">
-      </div>
-      <div class="form-group">
-        <label>Ustoz uchun Parol</label>
-        <input type="password" id="setupPass" placeholder="Parol o'ylab toping">
-      </div>
-      <div id="setupError" class="error-msg" style="display:none;"></div>
-      <button class="btn-primary" onclick="completeTeacherSetup()">✅ Boshlash va Ustoz kabinetiga kirish</button>
+    <div class="form-group">
+      <label>Parol</label>
+      <input type="password" id="loginPass" placeholder="Parolingizni kiriting" autocomplete="current-password">
     </div>
+    <div id="loginError" class="error-msg" style="display:none;"></div>
+    <button class="btn-primary" onclick="doLogin()">Tizimga kirish</button>
   </div>
 </div>
 
@@ -377,7 +354,8 @@
 
 <script>
 /* ================= STATE ================= */
-var STORAGE_KEY = 'biotest_v7';
+var STORAGE_KEY = 'biotest_v8';
+var TEACHER_ACCOUNT = { username: 'sitora', password: 'kurs', fullName: "Sitora — Biologiya o'qituvchisi" };
 var state = null;
 var draftAnswers = {};
 var modalContext = null;
@@ -386,7 +364,6 @@ function freshState() {
   var now = Date.now();
   var active = new Date(now + 24*60*60*1000).toISOString();
   return {
-    teacher: null, // Birinchi marta ustoz o'zi yaratadi
     currentUser: null,
     activeTab: 'teacher',
     selectedTestId: 'test-1',
@@ -440,53 +417,14 @@ function fmtCountdown(iso) {
   return d > 0 ? d + 'k ' + p(h) + ':' + p(m) : p(h) + ':' + p(m) + ':' + p(sec);
 }
 
-/* ================= FIRST-TIME SETUP & LOGIN ================= */
-function refreshLoginScreen() {
-  var hasTeacher = state.teacher && state.teacher.username && state.teacher.password;
-  if (!hasTeacher) {
-    $('loginFormBox').style.display = 'none';
-    $('setupFormBox').style.display = 'block';
-    $('loginSubtitle').textContent = "Tizimni birinchi marta sozlash";
-  } else {
-    $('loginFormBox').style.display = 'block';
-    $('setupFormBox').style.display = 'none';
-    $('loginSubtitle').textContent = "Biologiya test, coin, jarima va reyting";
-  }
-}
-
-function completeTeacherSetup() {
-  var name = ($('setupName').value || '').trim();
-  var u = ($('setupUser').value || '').trim().toLowerCase();
-  var p = ($('setupPass').value || '').trim();
-  var err = $('setupError');
-
-  if (!name || !u || !p) {
-    err.textContent = "Iltimos, barcha maydonlarni to'ldiring!";
-    err.style.display = 'block';
-    return;
-  }
-  if (u.length < 3 || p.length < 4) {
-    err.textContent = "Login kamida 3 ta, parol kamida 4 ta belgidan iborat bo'lsin!";
-    err.style.display = 'block';
-    return;
-  }
-
-  state.teacher = { fullName: name, username: u, password: p };
-  state.currentUser = { role: 'teacher' };
-  state.activeTab = 'teacher';
-  saveState();
-  err.style.display = 'none';
-  enterApp();
-  toast("Ustoz profili yaratildi va tizim boshlandi!", "success");
-}
-
+/* ================= LOGIN ================= */
 function doLogin() {
   var u = ($('loginUser').value || '').trim().toLowerCase();
   var p = ($('loginPass').value || '').trim();
   var errBox = $('loginError');
   if (!u || !p) { errBox.textContent = 'Login va parolni kiriting!'; errBox.style.display = 'block'; return; }
 
-  if (state.teacher && u === state.teacher.username.toLowerCase() && p === state.teacher.password) {
+  if (u === TEACHER_ACCOUNT.username && p === TEACHER_ACCOUNT.password) {
     state.currentUser = { role: 'teacher' };
     state.activeTab = 'teacher';
     saveState(); errBox.style.display = 'none';
@@ -514,7 +452,6 @@ function doLogout() {
   saveState();
   $('appScreen').style.display = 'none';
   $('loginScreen').style.display = 'flex';
-  refreshLoginScreen();
 }
 
 function enterApp() {
@@ -522,9 +459,9 @@ function enterApp() {
   $('appScreen').style.display = 'flex';
   var isTeacher = state.currentUser.role === 'teacher';
   if (isTeacher) {
-    $('headerName').textContent = state.teacher.fullName;
+    $('headerName').textContent = TEACHER_ACCOUNT.fullName;
     $('headerRole').textContent = "Ustoz boshqaruv paneli";
-    ['tabStudent'].forEach(function(t){ $(t).style.display = 'none'; });
+    $('tabStudent').style.display = 'none';
     ['tabTeacher','tabCoin','tabFine','tabAdmin','tabSms'].forEach(function(t){ $(t).style.display = ''; });
   } else {
     var s = getStudent();
@@ -702,7 +639,7 @@ function addStudent() {
   var name = $('newName').value.trim(), phone = $('newPhone').value.trim();
   var username = $('newLogin').value.trim().toLowerCase(), password = $('newPass').value.trim();
   if (!name || !username || !password) { toast("Ma'lumotlarni to'ldiring!", "warning"); return; }
-  if (state.teacher && username === state.teacher.username.toLowerCase()) { toast("Bu login ustozga tegishli!", "error"); return; }
+  if (username === TEACHER_ACCOUNT.username) { toast("Bu login ustozga tegishli!", "error"); return; }
   if (state.students.some(function(s){ return s.username.toLowerCase() === username; })) { toast("Login band!", "error"); return; }
 
   state.students.push({ id:'stu-' + Date.now(), name:name, phone:phone || '—', username:username, password:password, teacherScore:5, coins:0, fine:0 });
@@ -1002,9 +939,7 @@ function init() {
   $('loginUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('loginPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 
-  refreshLoginScreen();
-
-  if (state.currentUser && state.currentUser.role === 'teacher' && state.teacher) enterApp();
+  if (state.currentUser && state.currentUser.role === 'teacher') enterApp();
   else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
   else { state.currentUser = null; saveState(); }
 
