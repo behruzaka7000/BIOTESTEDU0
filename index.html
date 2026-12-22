@@ -1403,7 +1403,7 @@ function renderAnswerSheet() {
   }
 
   for (var q = 1; q <= t.questionCount; q++) {
-    var correct = t.answerKey[q];
+    var correct = t.answerKey ? t.answerKey[q] : null;
     var chosen = cur[q] || '';
 
     if (expired || existing) {
