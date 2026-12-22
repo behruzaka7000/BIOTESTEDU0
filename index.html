@@ -1356,35 +1356,21 @@ function pickOption(testId, qNum, opt) {
   renderAnswerSheet();
 }
 
-function submitTest(testId) {
-  var s = getStudent();
-  var t = null;
-  for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === testId) { t = state.tests[i]; break; }
-  if (!t || !s) return;
-
-  if (new Date(t.deadline).getTime() <= Date.now()) { toast("Muddat tugagan!", "error"); renderStudent(); return; }
-
-  var key = s.id + '_' + t.id;
-  var existing = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
+async function submitTest(testId) {
+  var student = getStudent();
+  var test = state.tests.find(function(x){ return x.id === testId; });
+  if (!test || !student) return;
+  var key = student.id + '_' + test.id;
   var answers = draftAnswers[key] || {};
-
-  if (Object.keys(answers).length < t.questionCount) { toast("Barcha savollarni belgilang!", "warning"); return; }
-
-  var correctCount = 0;
-  for (var q = 1; q <= t.questionCount; q++) if (answers[q] === t.answerKey[q]) correctCount++;
-
-  if (existing) {
-    existing.answers = Object.assign({}, answers);
-    existing.correctCount = correctCount;
-    existing.submittedAt = new Date().toISOString();
-  } else {
-    state.submissions.push({
-      id:'sub-' + Date.now(), testId:testId, studentId:s.id,
-      answers:Object.assign({}, answers), submittedAt:new Date().toISOString(),
-      graded:true, correctCount:correctCount, smsSent:false
-    });
-  }
-  saveState(); renderAll(); toast("Javoblar qabul qilindi!", "success");
+  if (Object.keys(answers).length < test.questionCount) { toast("Barcha savollarni belgilang!", "warning"); return; }
+  try {
+    var result = await cloudCall('submit', {testId:testId, answers:answers});
+    state = result.state;
+    state.currentUser = {role:'student',studentId:student.id};
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    renderAll();
+    toast("Javoblar qabul qilindi! Natija: " + result.correctCount + " / " + test.questionCount, "success");
+  } catch(e) { toast(e.message || "Javoblarni saqlab bo'lmadi", "error"); }
 }
 
 function payFine(id) {
