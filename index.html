@@ -590,6 +590,20 @@
 var STORAGE_KEY = 'biotest_v10';
 var TEACHER_ACCOUNT = { username: 'sitora', password: 'kurs', fullName: "Sitora" };
 var state = null;
+var BIOTEST_CLOUD_URL = 'https://mgxfnckqkpfsvnbnbrlr.supabase.co/functions/v1/biotest-sync';
+var BIOTEST_CLOUD_KEY = 'sb_publishable_e__iVs1mFbZkxE5jvDKOtg_BasAKaSm';
+var cloudToken = localStorage.getItem('biotest_cloud_token') || '';
+async function cloudCall(action, extra) {
+  var response = await fetch(BIOTEST_CLOUD_URL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','apikey':BIOTEST_CLOUD_KEY},
+    body: JSON.stringify(Object.assign({action:action, token:cloudToken}, extra || {}))
+  });
+  var data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Bulut server xatosi');
+  return data;
+}
+
 var draftAnswers = {};
 var modalContext = null;
 var tempTestImageData = null;
@@ -629,7 +643,12 @@ function loadState() {
   } catch(e) { state = freshState(); }
 }
 
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  if (cloudToken) {
+    cloudCall('save', {state:state}).catch(function(e){ console.error('Cloud sync:', e); });
+  }
+}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function findStudent(id) { for (var i = 0; i < state.students.length; i++) if (state.students[i].id === id) return state.students[i]; return null; }
@@ -748,33 +767,31 @@ function openTestLightbox(testId) {
 }
 
 /* ================= LOGIN & NAV ================= */
-function doLogin() {
+async function doLogin() {
   var u = ($('loginUser').value || '').trim().toLowerCase();
   var p = ($('loginPass').value || '').trim();
   var errBox = $('loginError');
   if (!u || !p) { errBox.textContent = 'Login va parolni kiriting!'; errBox.style.display = 'block'; return; }
-
-  if (u === TEACHER_ACCOUNT.username && p === TEACHER_ACCOUNT.password) {
-    state.currentUser = { role: 'teacher' };
-    state.activeTab = 'teacher';
-    saveState(); errBox.style.display = 'none';
+  errBox.style.display = 'none';
+  try {
+    var response = await fetch(BIOTEST_CLOUD_URL, {
+      method:'POST', headers:{'Content-Type':'application/json','apikey':BIOTEST_CLOUD_KEY},
+      body:JSON.stringify({action:'login',username:u,password:p})
+    });
+    var data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Login yoki parol noto'g'ri!");
+    cloudToken = data.token;
+    localStorage.setItem('biotest_cloud_token', cloudToken);
+    state = data.state || freshState();
+    state.currentUser = data.role === 'teacher' ? {role:'teacher'} : {role:'student',studentId:data.studentId};
+    state.activeTab = data.role === 'teacher' ? 'teacher' : 'student';
     $('loginUser').value = ''; $('loginPass').value = '';
-    enterApp(); return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    enterApp();
+  } catch(e) {
+    errBox.textContent = e.message || 'Serverga ulanib bo‘lmadi';
+    errBox.style.display = 'block';
   }
-
-  for (var i = 0; i < state.students.length; i++) {
-    var s = state.students[i];
-    if (s.username.toLowerCase() === u && s.password === p) {
-      state.currentUser = { role: 'student', studentId: s.id };
-      state.activeTab = 'student';
-      saveState(); errBox.style.display = 'none';
-      $('loginUser').value = ''; $('loginPass').value = '';
-      enterApp(); return;
-    }
-  }
-
-  errBox.textContent = "Login yoki parol noto'g'ri!";
-  errBox.style.display = 'block';
 }
 
 function doLogout() {
@@ -1416,16 +1433,26 @@ function tick() {
   try { checkDeadlines(); } catch(e) {}
 }
 
-function init() {
+async function init() {
   loadState(); setDeadline(5); renderQB();
   $('loginUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('loginPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('lockPassInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlockScreen(); });
-
-  if (state.currentUser && state.currentUser.role === 'teacher') enterApp();
-  else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
-  else { state.currentUser = null; saveState(); }
-
+  if (cloudToken) {
+    try {
+      var remote = await cloudCall('load');
+      var previousUser = state.currentUser;
+      state = remote.state || freshState();
+      state.currentUser = previousUser;
+      if (state.currentUser && state.currentUser.role === 'teacher') enterApp();
+      else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
+      else { state.currentUser = null; }
+    } catch(e) {
+      cloudToken = ''; localStorage.removeItem('biotest_cloud_token');
+      state.currentUser = null;
+    }
+  }
+  if (!state.currentUser) { $('appShell').style.display = 'none'; $('loginScreen').style.display = 'flex'; }
   tick(); setInterval(tick, 1000);
 }
 
