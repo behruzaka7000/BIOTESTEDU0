@@ -644,7 +644,7 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  try { var localCopy = JSON.parse(JSON.stringify(state)); (localCopy.students || []).forEach(function(student){ delete student.password; }); localStorage.setItem(STORAGE_KEY, JSON.stringify(localCopy)); } catch(e) {}
   if (cloudToken) {
     cloudCall('save', {state:state}).catch(function(e){ console.error('Cloud sync:', e); });
   }
