@@ -589,11 +589,56 @@
 <script>
 /* ================= STATE ================= */
 var STORAGE_KEY = 'biotest_v12';
-var TEACHER_ACCOUNT = { username: 'sitora', password: 'kurs', fullName: "Sitora" };
+var TEACHER_ACCOUNT = { username: 'sitora', fullName: "Sitora" };
 var state = null;
 var draftAnswers = {};
 var modalContext = null;
 var tempTestImageData = null;
+
+// Supabase cloud connection
+var SUPABASE_FUNCTION_URL = 'https://mgxfnckqkpfsvnbnbrlr.supabase.co/functions/v1/biotest-sync';
+var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_e__iVs1mFbZkxE5jvDKOtg_BasAKaSm';
+var CLOUD_TOKEN_KEY = 'biotest_cloud_token_v1';
+var CLOUD_ROLE_KEY = 'biotest_cloud_role_v1';
+var CLOUD_STUDENT_KEY = 'biotest_cloud_student_v1';
+var cloudToken = localStorage.getItem(CLOUD_TOKEN_KEY) || '';
+var cloudSaveTimer = null;
+var cloudSaveInFlight = false;
+var cloudSaveAgain = false;
+
+async function cloudCall(action, payload) {
+  var response = await fetch(SUPABASE_FUNCTION_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY },
+    body: JSON.stringify(Object.assign({ action: action, token: cloudToken }, payload || {}))
+  });
+  var data = await response.json().catch(function(){ return {}; });
+  if (!response.ok) throw new Error(data.error || 'Server bilan aloqa xatosi (' + response.status + ')');
+  return data;
+}
+function queueCloudSave() {
+  if (!cloudToken || !state.currentUser || state.currentUser.role !== 'teacher') return;
+  if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async function() {
+    if (cloudSaveInFlight) { cloudSaveAgain = true; return; }
+    cloudSaveInFlight = true;
+    try { await cloudCall('save', { state: state }); }
+    catch (err) { toast('Bulutga saqlashda xatolik: ' + (err.message || 'Aloqa yo‘q'), 'error'); }
+    finally {
+      cloudSaveInFlight = false;
+      if (cloudSaveAgain) { cloudSaveAgain = false; queueCloudSave(); }
+    }
+  }, 450);
+}
+function acceptCloudState(nextState) {
+  if (!nextState || typeof nextState !== 'object') throw new Error('Serverdan noto‘g‘ri ma’lumot keldi');
+  state = nextState;
+  if (!Array.isArray(state.students)) state.students = [];
+  if (!Array.isArray(state.tests)) state.tests = [];
+  if (!Array.isArray(state.submissions)) state.submissions = [];
+  if (!Array.isArray(state.smsLogs)) state.smsLogs = [];
+  if (!Array.isArray(state.transactions)) state.transactions = [];
+}
 
 function getDefaultStudents() {
   return [
@@ -645,7 +690,14 @@ function loadState() {
   } catch(e) { state = freshState(); }
 }
 
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function saveState() {
+  try {
+    var localCopy = JSON.parse(JSON.stringify(state));
+    (localCopy.students || []).forEach(function(student){ delete student.password; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(localCopy));
+  } catch(e) {}
+  queueCloudSave();
+}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function findStudent(id) { for (var i = 0; i < state.students.length; i++) if (state.students[i].id === id) return state.students[i]; return null; }
@@ -764,39 +816,43 @@ function openTestLightbox(testId) {
 }
 
 /* ================= LOGIN & NAV ================= */
-function doLogin() {
+async function doLogin() {
   var u = ($('loginUser').value || '').trim().toLowerCase();
   var p = ($('loginPass').value || '').trim();
   var errBox = $('loginError');
   if (!u || !p) { errBox.textContent = 'Login va parolni kiriting!'; errBox.style.display = 'block'; return; }
-
-  if (u === TEACHER_ACCOUNT.username && p === TEACHER_ACCOUNT.password) {
-    state.currentUser = { role: 'teacher' };
-    state.activeTab = 'teacher';
-    saveState(); errBox.style.display = 'none';
-    $('loginUser').value = ''; $('loginPass').value = '';
-    enterApp(); return;
+  var btn = document.querySelector('#loginScreen .btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'Tekshirilmoqda...'; }
+  try {
+    var result = await cloudCall('login', { username: u, password: p });
+    cloudToken = result.token;
+    localStorage.setItem(CLOUD_TOKEN_KEY, cloudToken);
+    localStorage.setItem(CLOUD_ROLE_KEY, result.role);
+    localStorage.setItem(CLOUD_STUDENT_KEY, result.studentId || '');
+    acceptCloudState(result.state);
+    state.currentUser = { role: result.role, studentId: result.studentId || null, username: u };
+    state.activeTab = result.role === 'teacher' ? 'teacher' : 'student';
+    saveState();
+    errBox.style.display = 'none';
+    $('loginUser').value = '';
+    $('loginPass').value = '';
+    enterApp();
+  } catch (err) {
+    errBox.textContent = err.message || 'Kirishda xatolik yuz berdi';
+    errBox.style.display = 'block';
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Tizimga kirish'; }
   }
-
-  for (var i = 0; i < state.students.length; i++) {
-    var s = state.students[i];
-    if (s.username.toLowerCase() === u && s.password === p) {
-      state.currentUser = { role: 'student', studentId: s.id };
-      state.activeTab = 'student';
-      saveState(); errBox.style.display = 'none';
-      $('loginUser').value = ''; $('loginPass').value = '';
-      enterApp(); return;
-    }
-  }
-
-  errBox.textContent = "Login yoki parol noto'g'ri!";
-  errBox.style.display = 'block';
 }
 
 function doLogout() {
   closeMobileMenu();
   $('lockOverlay').classList.remove('active');
   state.currentUser = null;
+  cloudToken = '';
+  localStorage.removeItem(CLOUD_TOKEN_KEY);
+  localStorage.removeItem(CLOUD_ROLE_KEY);
+  localStorage.removeItem(CLOUD_STUDENT_KEY);
   saveState();
   $('appScreen').style.display = 'none';
   $('loginScreen').style.display = 'flex';
@@ -882,21 +938,18 @@ function lockScreen() {
   $('lockOverlay').classList.add('active');
   setTimeout(function(){ $('lockPassInput').focus(); }, 100);
 }
-function unlockScreen() {
+async function unlockScreen() {
   var p = ($('lockPassInput').value || '').trim();
-  var isT = state.currentUser && state.currentUser.role === 'teacher';
-  if (isT && p === TEACHER_ACCOUNT.password) {
+  var user = state.currentUser;
+  if (!user || !user.username || !p) { toast('Parolni kiriting!', 'warning'); return; }
+  try {
+    var result = await cloudCall('login', { username: user.username, password: p });
+    cloudToken = result.token;
+    localStorage.setItem(CLOUD_TOKEN_KEY, cloudToken);
+    $('lockPassInput').value = '';
     $('lockOverlay').classList.remove('active');
-  } else if (!isT) {
-    var s = getStudent();
-    if (s && p === s.password) {
-      $('lockOverlay').classList.remove('active');
-    } else {
-      toast("Parol noto'g'ri!", "error");
-    }
-  } else {
-    toast("Parol noto'g'ri!", "error");
-  }
+    toast('Ekran ochildi', 'success');
+  } catch (err) { toast(err.message || 'Parol noto‘g‘ri!', 'error'); }
 }
 
 /* ================= TABS ================= */
@@ -1393,35 +1446,25 @@ function pickOption(testId, qNum, opt) {
   renderAnswerSheet();
 }
 
-function submitTest(testId) {
+async function submitTest(testId) {
   var s = getStudent();
   var t = null;
   for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === testId) { t = state.tests[i]; break; }
   if (!t || !s) return;
-
-  if (new Date(t.deadline).getTime() <= Date.now()) { toast("Muddat tugagan!", "error"); renderStudent(); return; }
-
+  if (new Date(t.deadline).getTime() <= Date.now()) { toast('Muddat tugagan!', 'error'); renderStudent(); return; }
   var key = s.id + '_' + t.id;
-  var existing = state.submissions.find(function(x){ return x.testId === t.id && x.studentId === s.id; });
   var answers = draftAnswers[key] || {};
-
-  if (Object.keys(answers).length < t.questionCount) { toast("Barcha savollarni belgilang!", "warning"); return; }
-
-  var correctCount = 0;
-  for (var q = 1; q <= t.questionCount; q++) if (answers[q] === t.answerKey[q]) correctCount++;
-
-  if (existing) {
-    existing.answers = Object.assign({}, answers);
-    existing.correctCount = correctCount;
-    existing.submittedAt = new Date().toISOString();
-  } else {
-    state.submissions.push({
-      id:'sub-' + Date.now(), testId:testId, studentId:s.id,
-      answers:Object.assign({}, answers), submittedAt:new Date().toISOString(),
-      graded:true, correctCount:correctCount, smsSent:false
-    });
-  }
-  saveState(); renderAll(); toast("Javoblar qabul qilindi!", "success");
+  if (Object.keys(answers).length < t.questionCount) { toast('Barcha savollarni belgilang!', 'warning'); return; }
+  try {
+    var result = await cloudCall('submit', { testId: testId, answers: answers });
+    var currentUser = state.currentUser;
+    acceptCloudState(result.state);
+    state.currentUser = currentUser;
+    state.activeTab = 'student';
+    saveState();
+    renderAll();
+    toast('Javoblar qabul qilindi! Natija: ' + result.correctCount + '/' + t.questionCount, 'success');
+  } catch (err) { toast(err.message || 'Javoblarni yuborib bo‘lmadi', 'error'); }
 }
 
 function payFine(id) {
@@ -1470,17 +1513,47 @@ function tick() {
   try { checkDeadlines(); } catch(e) {}
 }
 
-function init() {
-  loadState(); setDeadline(5); renderQB();
+async function init() {
+  loadState();
+  state.currentUser = null;
+  setDeadline(5);
+  renderQB();
   $('loginUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('loginPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   $('lockPassInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlockScreen(); });
-
-  if (state.currentUser && state.currentUser.role === 'teacher') enterApp();
-  else if (state.currentUser && state.currentUser.role === 'student' && getStudent()) enterApp();
-  else { state.currentUser = null; saveState(); }
-
-  tick(); setInterval(tick, 1000);
+  if (cloudToken) {
+    try {
+      var result = await cloudCall('load');
+      acceptCloudState(result.state);
+      var role = localStorage.getItem(CLOUD_ROLE_KEY);
+      var studentId = localStorage.getItem(CLOUD_STUDENT_KEY) || null;
+      if (role === 'teacher' || (role === 'student' && studentId && findStudent(studentId))) {
+        state.currentUser = {
+          role: role,
+          studentId: role === 'student' ? studentId : null,
+          username: role === 'teacher' ? TEACHER_ACCOUNT.username : ((findStudent(studentId) || {}).username || '')
+        };
+        state.activeTab = role === 'teacher' ? 'teacher' : 'student';
+        enterApp();
+      } else {
+        cloudToken = '';
+        localStorage.removeItem(CLOUD_TOKEN_KEY);
+        localStorage.removeItem(CLOUD_ROLE_KEY);
+        localStorage.removeItem(CLOUD_STUDENT_KEY);
+      }
+    } catch (err) {
+      cloudToken = '';
+      localStorage.removeItem(CLOUD_TOKEN_KEY);
+      localStorage.removeItem(CLOUD_ROLE_KEY);
+      localStorage.removeItem(CLOUD_STUDENT_KEY);
+      state.currentUser = null;
+      $('appScreen').style.display = 'none';
+      $('loginScreen').style.display = 'flex';
+      if (err.message && err.message.indexOf('Session') >= 0) toast('Sessiya muddati tugagan. Qayta kiring.', 'warning');
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
