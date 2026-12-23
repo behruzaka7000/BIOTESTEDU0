@@ -896,7 +896,7 @@ function enterApp() {
     $('headerName').textContent = s ? s.name : "O'quvchi";
     $('headerRole').textContent = "Login: " + (s ? s.username : '');
     ['tabTeacher','tabCoin','tabFine','tabAdmin'].forEach(function(t){ $(t).style.display = 'none'; });
-    ['tabStudent','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+    ['tabStudent','tabSms','tabAttendance'].forEach(function(t){ $(t).style.display = 'none'; });
     $('mProfAvatar').textContent = s && s.name ? s.name.charAt(0).toUpperCase() : 'O';
     $('mProfName').textContent = s ? s.name : "O'quvchi";
     $('mProfRole').textContent = 'STUDENT';
@@ -927,8 +927,7 @@ function renderMobileNav() {
     ];
   } else {
     items = [
-      { id:'student', label:'Mening testlarim', svg:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' },
-      { id:'sms', label:'SMS Xabarnomalar', svg:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>' }
+      { id:'student', label:'Mening testlarim', svg:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' }
     ];
   }
 
