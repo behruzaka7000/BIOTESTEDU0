@@ -379,6 +379,7 @@
         <div class="stat-box"><div class="stat-icon bg-emerald">🏅</div><div><div class="stat-label">Reyting</div><div class="stat-value text-green" id="stuRank">—</div></div></div>
       </div>
 
+      <div class="card"><div class="card-title">📅 Darsga qatnashishim</div><div id="studentAttendanceHistory" class="empty-state">Yo‘qlama ma’lumotlari yuklanmoqda...</div></div>
       <div class="layout-2">
         <div>
           <div class="card">
@@ -977,7 +978,7 @@ async function unlockScreen() {
 function showTab(name) {
   if (!state.currentUser) return;
   var isTeacher = state.currentUser.role === 'teacher';
-  if (!isTeacher && name !== 'student' && name !== 'sms') name = 'student';
+  if (!isTeacher && name !== 'student' && name !== 'attendance') name = 'student';
   if (isTeacher && name === 'student') name = 'teacher';
 
   state.activeTab = name; saveState();
@@ -1074,8 +1075,7 @@ function confirmModal() {
 function renderAll() {
   if (!state.currentUser) return;
   if (state.currentUser.role === 'student') renderStudent();
-  else { renderTeacher(); renderAttendance(); renderCoinTab(); renderFineTab(); renderAdmin(); renderMobileStudents(); }
-  renderSms();
+  else { renderTeacher(); renderAttendance(); renderCoinTab(); renderFineTab(); renderAdmin(); renderMobileStudents(); renderSms(); }
   renderMobileNav();
 }
 
@@ -1372,7 +1372,7 @@ function expireTest(id) {
 }
 
 function renderAdmin() {
-  var sorted = state.students.slice().sort(function(a,b){ return (b.coins || 0) - (a.coins || 0); });
+  var sorted = state.students.slice().sort(function(a,b){ return (Number(b.coins)||0) - (Number(a.coins)||0) || (Number(b.teacherScore)||0) - (Number(a.teacherScore)||0) || String(a.name||'').localeCompare(String(b.name||''),'uz'); });
   var html = '';
   sorted.forEach(function(s, idx){
     var rank = idx + 1;
@@ -1412,9 +1412,11 @@ function renderStudent() {
   $('stuCoins').textContent = s.coins || 0;
   $('stuFine').textContent = (s.fine || 0).toLocaleString() + ' UZS';
 
-  var sorted = state.students.slice().sort(function(a,b){ return (b.coins||0) - (a.coins||0); });
+  var sorted = state.students.slice().sort(function(a,b){ return (Number(b.coins)||0) - (Number(a.coins)||0) || (Number(b.teacherScore)||0) - (Number(a.teacherScore)||0) || String(a.name||'').localeCompare(String(b.name||''),'uz'); });
   var rank = 1; for (var i = 0; i < sorted.length; i++) if (sorted[i].id === s.id) { rank = i + 1; break; }
   $('stuRank').textContent = '#' + rank;
+  var myAttendance = (state.attendance || []).filter(function(a){ return a.studentId === s.id; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  $('studentAttendanceHistory').innerHTML = myAttendance.length ? '<div style="display:grid;gap:8px;">' + myAttendance.map(function(a){ var p=String(a.date).split('-'); var dateLabel=p.length===3?p[2]+'.'+p[1]+'.'+p[0]:esc(a.date); var came=a.status==='present'; return '<div class="flex-between" style="padding:10px 12px;border:1px solid '+(came?'#a7f3d0':'#fecdd3')+';background:'+(came?'#ecfdf5':'#fff1f2')+';border-radius:10px;"><strong>'+dateLabel+'</strong><span style="font-weight:800;color:'+(came?'#047857':'#be123c')+';">'+(came?'✓ Darsga keldi':'✕ Darsga kelmadi')+'</span></div>'; }).join('') + '</div>' : '<div class="empty-state">Hozircha yo‘qlama belgilanmagan</div>';
 
   var listHtml = '';
   state.tests.forEach(function(t){
@@ -1434,7 +1436,7 @@ function renderStudent() {
     $('stuFines').innerHTML = '<div style="background:#ffe4e6;border:1px solid #fda4af;padding:12px;border-radius:10px;color:#0f172a;">' +
       '<div class="flex-between mb-2"><div><div class="text-sm text-bold text-red">Jarima</div></div>' +
       '<div style="font-size:20px;font-weight:900;color:#e11d48;">' + s.fine.toLocaleString() + ' UZS</div></div>' +
-      '<button class="btn btn-red btn-block mt-2" onclick="payFine(\'' + s.id + '\')">💳 To\'lash</button></div>';
+      '<div class="text-xs text-muted mt-2">Jarima bo‘yicha ustoz bilan bog‘laning.</div></div>';
   } else {
     $('stuFines').innerHTML = '<div class="empty-state" style="padding:20px;background:rgba(16,185,129,.12);border-radius:10px;border:1px solid #10b981;"><div class="text-green text-bold">Jarimangiz yo\'q! ✅</div></div>';
   }
