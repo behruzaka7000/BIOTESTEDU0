@@ -357,6 +357,7 @@
     <div class="tabs">
       <button class="tab-btn" id="tabStudent" onclick="showTab('student')">📚 Testlarim</button>
       <button class="tab-btn" id="tabTeacher" onclick="showTab('teacher')">👨‍🏫 Ustoz kabineti</button>
+      <button class="tab-btn" id="tabAnalytics" onclick="showTab('analytics')">📊 O‘zlashtirish tahlili</button>
       <button class="tab-btn" id="tabAttendance" onclick="showTab('attendance')">📅 Yo‘qlama</button>
       <button class="tab-btn" id="tabCoin" onclick="showTab('coin')">🪙 Coin</button>
       <button class="tab-btn" id="tabFine" onclick="showTab('fine')">💸 Jarima</button>
@@ -492,6 +493,21 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- STUDENT ANALYTICS VIEW -->
+    <div id="viewAnalytics" class="view">
+      <div class="card m-hero" style="background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;border:none;">
+        <h2 style="font-size:20px;font-weight:800;">📊 O‘zlashtirish tahlili</h2>
+        <p class="text-xs" style="color:#e0f2fe;margin-top:4px;">Har bir o‘quvchining natijalari, xatolari va rivojlanish dinamikasi</p>
+      </div>
+      <div class="card">
+        <div class="grid grid-2">
+          <div><label class="label">O‘quvchini tanlang</label><select id="analyticsStudent" class="input-full" onchange="renderAnalytics()"></select></div>
+          <div><label class="label">Testni tanlang</label><select id="analyticsTest" class="input-full" onchange="renderAnalytics()"></select></div>
+        </div>
+      </div>
+      <div id="analyticsContent"></div>
     </div>
 
     <!-- ATTENDANCE VIEW -->
@@ -887,7 +903,7 @@ function enterApp() {
     $('headerName').textContent = TEACHER_ACCOUNT.fullName;
     $('headerRole').textContent = "Ustoz boshqaruv paneli";
     $('tabStudent').style.display = 'none';
-    ['tabTeacher','tabAttendance','tabCoin','tabFine','tabAdmin','tabSms'].forEach(function(t){ $(t).style.display = ''; });
+    ['tabTeacher','tabAnalytics','tabAttendance','tabCoin','tabFine','tabAdmin','tabSms'].forEach(function(t){ $(t).style.display = ''; });
     $('mProfAvatar').textContent = 'S';
     $('mProfName').textContent = TEACHER_ACCOUNT.fullName;
     $('mProfRole').textContent = 'TEACHER';
@@ -918,6 +934,7 @@ function renderMobileNav() {
   if (isTeacher) {
     items = [
       { id:'teacher', label:'Testlar (Ish stolim)', svg:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' },
+      { id:'analytics', label:'O‘zlashtirish tahlili', svg:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/>' },
       { id:'addStudent', label:"O'quvchi qo'shish", svg:'<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>' },
       { id:'coin', label:'Coin boshqaruvi', svg:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/>' },
       { id:'fine', label:'Jarima boshqaruvi', svg:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
@@ -982,17 +999,17 @@ function showTab(name) {
 
   state.activeTab = name; saveState();
 
-  var allViews = ['student','teacher','attendance','addStudent','admin','sms','coin','fine'];
+  var allViews = ['student','teacher','analytics','attendance','addStudent','admin','sms','coin','fine'];
   allViews.forEach(function(t){
     var v = $('view' + t.charAt(0).toUpperCase() + t.slice(1));
     if (v) v.classList.toggle('active', t === name);
   });
-  ['student','teacher','attendance','admin','sms','coin','fine'].forEach(function(t){
+  ['student','teacher','analytics','attendance','admin','sms','coin','fine'].forEach(function(t){
     var b = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
     if (b) b.classList.toggle('active', t === name);
   });
 
-  var titles = { attendance:'Yo‘qlama', teacher:'Testlar / Ustoz', addStudent:"O'quvchi qo'shish", coin:'Coin boshqaruvi', fine:'Jarima boshqaruvi', admin:'Reyting', sms:'SMS Xabarnomalar', student:'Testlarim' };
+  var titles = { attendance:'Yo‘qlama', teacher:'Testlar / Ustoz', analytics:'O‘zlashtirish tahlili', addStudent:"O'quvchi qo'shish", coin:'Coin boshqaruvi', fine:'Jarima boshqaruvi', admin:'Reyting', sms:'SMS Xabarnomalar', student:'Testlarim' };
   var mt = $('mobileTopTitle');
   if (mt) mt.textContent = titles[name] || 'Boshqaruv paneli';
 
@@ -1074,7 +1091,7 @@ function confirmModal() {
 function renderAll() {
   if (!state.currentUser) return;
   if (state.currentUser.role === 'student') renderStudent();
-  else { renderTeacher(); renderAttendance(); renderCoinTab(); renderFineTab(); renderAdmin(); renderMobileStudents(); renderSms(); }
+  else { renderTeacher(); renderAnalytics(); renderAttendance(); renderCoinTab(); renderFineTab(); renderAdmin(); renderMobileStudents(); renderSms(); }
   renderMobileNav();
 }
 
@@ -1348,6 +1365,7 @@ function renderStudentsTable() {
       '<select onchange="setScore(\'' + s.id + '\', this.value)" class="input-full" style="width:auto;padding:4px 6px;font-size:11px;">' +
       [2,3,4,5].map(function(sc){ return '<option value="' + sc + '"' + (s.teacherScore === sc ? ' selected' : '') + '>' + sc + ' ball</option>'; }).join('') +
       '</select>' +
+      '<button class="btn btn-gray btn-xs" onclick="openStudentAnalytics(\'' + s.id + '\')">📊 Tahlil</button>' +
       '<button class="btn btn-red btn-xs" onclick="deleteStudent(\'' + s.id + '\')">🗑</button>' +
       '</div></td></tr>';
   });
@@ -1368,6 +1386,119 @@ function deleteStudent(id) {
 function expireTest(id) {
   var t = null; for (var i = 0; i < state.tests.length; i++) if (state.tests[i].id === id) { t = state.tests[i]; break; }
   if (t) { t.deadline = new Date(Date.now() - 1000).toISOString(); checkDeadlines(); renderAll(); }
+}
+
+function openStudentAnalytics(studentId) {
+  var el = $('analyticsStudent');
+  if (el) el.value = studentId;
+  showTab('analytics');
+}
+
+function getSubmissionDate(sub, test) {
+  var raw = sub && (sub.submittedAt || sub.submitted_at || sub.createdAt || sub.created_at || sub.completedAt || sub.completed_at);
+  if (!raw && test) raw = test.createdAt || test.created_at;
+  var d = raw ? new Date(raw) : null;
+  return d && !isNaN(d.getTime()) ? d : null;
+}
+
+function getAttemptStats(sub, test) {
+  var total = Number(test && test.questionCount) || 0;
+  var correct = 0, wrong = 0, unanswered = 0, details = [];
+  for (var q = 1; q <= total; q++) {
+    var chosen = sub && sub.answers ? String(sub.answers[q] || '') : '';
+    var key = test && test.answerKey ? String(test.answerKey[q] || '') : '';
+    var ok = !!chosen && !!key && chosen === key;
+    if (ok) correct++;
+    else if (chosen) wrong++;
+    else unanswered++;
+    details.push({ number:q, chosen:chosen, key:key, correct:ok });
+  }
+  return { total:total, correct:correct, wrong:wrong, unanswered:unanswered, percent:total ? Math.round(correct / total * 100) : 0, details:details };
+}
+
+function renderAnalytics() {
+  if (!state || !state.currentUser || state.currentUser.role !== 'teacher') return;
+  var studentSelect = $('analyticsStudent'), testSelect = $('analyticsTest');
+  if (!studentSelect || !testSelect) return;
+  var oldStudent = studentSelect.value, oldTest = testSelect.value;
+  studentSelect.innerHTML = state.students.map(function(s) {
+    return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+  }).join('');
+  if (state.students.some(function(s){ return s.id === oldStudent; })) studentSelect.value = oldStudent;
+  testSelect.innerHTML = '<option value="all">Barcha testlar</option>' + state.tests.map(function(t) {
+    return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>';
+  }).join('');
+  if (state.tests.some(function(t){ return t.id === oldTest; })) testSelect.value = oldTest;
+
+  var studentId = studentSelect.value, filterId = testSelect.value;
+  var student = findStudent(studentId), box = $('analyticsContent');
+  if (!student) { box.innerHTML = '<div class="card empty-state">Tahlil uchun o‘quvchilar mavjud emas.</div>'; return; }
+
+  var attempts = state.submissions.filter(function(sub) {
+    return sub.studentId === student.id && (filterId === 'all' || sub.testId === filterId);
+  }).map(function(sub) {
+    var test = state.tests.find(function(t){ return t.id === sub.testId; });
+    return test ? { sub:sub, test:test, stats:getAttemptStats(sub, test), date:getSubmissionDate(sub, test) } : null;
+  }).filter(Boolean).sort(function(a,b) {
+    return (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0);
+  });
+
+  var totalCorrect = 0, totalQuestions = 0, totalWrong = 0, totalUnanswered = 0;
+  attempts.forEach(function(a) { totalCorrect += a.stats.correct; totalQuestions += a.stats.total; totalWrong += a.stats.wrong; totalUnanswered += a.stats.unanswered; });
+  var overall = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+  var latest = attempts.length ? attempts[attempts.length - 1] : null;
+  var previous = attempts.length > 1 ? attempts[attempts.length - 2] : null;
+  var growth = latest && previous ? latest.stats.percent - previous.stats.percent : null;
+  var classStats = [];
+  if (latest) {
+    state.submissions.filter(function(sub){ return sub.testId === latest.test.id; }).forEach(function(sub) {
+      var st = findStudent(sub.studentId);
+      var test = state.tests.find(function(t){ return t.id === sub.testId; });
+      if (st && test) classStats.push({ studentId:st.id, percent:getAttemptStats(sub, test).percent });
+    });
+  }
+  var classAvg = classStats.length ? Math.round(classStats.reduce(function(sum,x){ return sum + x.percent; },0) / classStats.length) : null;
+  var vsClass = latest && classAvg !== null ? latest.stats.percent - classAvg : null;
+  var dateLabel = function(d) { return d ? d.toLocaleDateString('uz-UZ') : 'Sana mavjud emas'; };
+  var metric = function(label,value,sub,color) {
+    return '<div class="stat-box"><div><div class="stat-label">' + label + '</div><div class="stat-value ' + (color || '') + '">' + value + '</div><div class="text-xs text-muted">' + (sub || '') + '</div></div></div>';
+  };
+
+  var html = '<div class="grid grid-3 mb-4">' +
+    metric('Jami to‘g‘ri', totalCorrect, 'Savollar bo‘yicha', 'text-green') +
+    metric('Jami noto‘g‘ri', totalWrong, 'Javob berilgan xatolar', 'text-red') +
+    metric('O‘zlashtirish', overall + '%', totalQuestions + ' ta savol hisoblandi', 'text-green') +
+    metric('Javobsiz', totalUnanswered, 'Belgilanmagan savollar', '') +
+    metric('Sinf o‘rtachasiga nisbatan', vsClass === null ? '—' : (vsClass > 0 ? '+' : '') + vsClass + '%', latest ? 'Oxirgi test: ' + esc(latest.test.title) + ' • sinf o‘rtachasi ' + classAvg + '%' : 'Hali test topshirilmagan', vsClass === null ? '' : (vsClass >= 0 ? 'text-green' : 'text-red')) +
+    metric('Shaxsiy o‘sish', growth === null ? '—' : (growth > 0 ? '+' : '') + growth + '%', previous && latest ? 'Oldingi ' + previous.stats.percent + '% → oxirgi ' + latest.stats.percent + '%' : 'Taqqoslash uchun kamida 2 ta topshirilgan test kerak', growth === null ? '' : (growth >= 0 ? 'text-green' : 'text-red')) +
+    '</div>';
+
+  html += '<div class="card"><div class="card-title">📚 Testlar tarixi</div>';
+  if (!attempts.length) html += '<div class="empty-state">Bu o‘quvchi hali test topshirmagan.</div>';
+  else {
+    html += '<div class="table-wrap"><table><thead><tr><th>Test</th><th>Sana</th><th>To‘g‘ri</th><th>Noto‘g‘ri</th><th>O‘zlashtirish</th></tr></thead><tbody>';
+    attempts.slice().reverse().forEach(function(a) {
+      html += '<tr><td>' + esc(a.test.title) + '</td><td>' + dateLabel(a.date) + '</td><td class="text-green text-bold">' + a.stats.correct + '</td><td class="text-red text-bold">' + a.stats.wrong + '</td><td><strong>' + a.stats.percent + '%</strong></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-title">🔎 Savollar bo‘yicha batafsil tahlil</div>';
+  if (!latest) html += '<div class="empty-state">Savollar tahlili uchun avval test topshirilishi kerak.</div>';
+  else {
+    html += '<p class="text-xs text-muted mb-2">' + esc(latest.test.title) + ' • ' + dateLabel(latest.date) + ' • ' + latest.stats.correct + '/' + latest.stats.total + ' to‘g‘ri</p>';
+    latest.stats.details.forEach(function(d) {
+      var bg = d.correct ? '#ecfdf5' : '#fff1f2';
+      var border = d.correct ? '#a7f3d0' : '#fecdd3';
+      var status = d.correct ? '✓ To‘g‘ri' : (d.chosen ? '✕ Noto‘g‘ri' : '— Javobsiz');
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 12px;border:1px solid ' + border + ';background:' + bg + ';border-radius:10px;margin-bottom:8px;color:#0f172a;">' +
+        '<div><strong>Savol ' + d.number + '</strong><div class="text-xs" style="color:#475569;">O‘quvchi javobi: <b>' + (d.chosen || '—') + '</b> • To‘g‘ri javob: <b>' + (d.key || '—') + '</b></div></div>' +
+        '<strong style="color:' + (d.correct ? '#047857' : '#be123c') + ';">' + status + '</strong></div>';
+    });
+  }
+  html += '</div>';
+  box.innerHTML = html;
 }
 
 function renderAdmin() {
