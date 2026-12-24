@@ -1051,7 +1051,11 @@ function openFineModal(studentId, action) {
   }
 }
 
-function closeModal() { $('actionModal').classList.remove('active'); modalContext = null; }
+function closeModal() {
+  $('actionModal').classList.remove('active');
+  modalContext = null;
+  if ($('modalConfirmBtn')) $('modalConfirmBtn').textContent = 'Tasdiqlash';
+}
 
 function confirmModal() {
   if (!modalContext) return;
