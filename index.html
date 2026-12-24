@@ -171,12 +171,18 @@
   .timer{background:#0f172a;color:#10b981;padding:8px 14px;border-radius:10px;font-family:monospace;font-size:13px;font-weight:700;display:inline-block}
 
   /* MODAL */
-  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px);overflow-y:auto;overscroll-behavior:contain}
   .modal-overlay.active{display:flex}
-  .modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal{background:#fff;border-radius:20px;padding:24px;max-width:560px;width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex:0 0 auto}
   .modal-title{font-size:18px;font-weight:800}
-  .modal-close{background:#f1f5f9;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#64748b}
+  .modal-close{background:#f1f5f9;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#64748b;flex:0 0 auto}
+  #modalBody{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+  #modalBody::-webkit-scrollbar{width:7px}
+  #modalBody::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+  #modalBody::-webkit-scrollbar-track{background:transparent}
+  #actionModal .modal>.flex-gap{flex:0 0 auto;padding-top:12px;background:#fff}
+  @media(max-width:600px){.modal-overlay{padding:10px;align-items:center}.modal{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:18px;border-radius:16px}}
 
   /* LIGHTBOX MODAL */
   #lightboxOverlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
