@@ -1055,6 +1055,30 @@ function closeModal() { $('actionModal').classList.remove('active'); modalContex
 
 function confirmModal() {
   if (!modalContext) return;
+  if (modalContext.type === 'editTest') {
+    var test = state.tests.find(function(x){ return x.id === modalContext.testId; });
+    if (!test) { closeModal(); return; }
+    var corrected = {};
+    for (var q = 1; q <= test.questionCount; q++) {
+      var selected = document.querySelector('input[name="editKey' + q + '"]:checked');
+      if (!selected) { toast('Barcha savollar uchun to‘g‘ri javobni tanlang!', 'warning'); return; }
+      corrected[q] = selected.value;
+    }
+    test.answerKey = corrected;
+    test.answerKeyUpdatedAt = new Date().toISOString();
+    test.answerKeyRevision = (Number(test.answerKeyRevision) || 0) + 1;
+    state.submissions.forEach(function(sub) {
+      if (sub.testId === test.id) {
+        var count = 0;
+        for (var k = 1; k <= test.questionCount; k++) if (sub.answers && sub.answers[k] === test.answerKey[k]) count++;
+        sub.correctCount = count;
+        sub.updatedAt = new Date().toISOString();
+      }
+    });
+    saveState(); closeModal(); renderAll();
+    toast('Test javoblari yangilandi. O‘quvchilar natijalari qayta hisoblandi!', 'success');
+    return;
+  }
   var s = findStudent(modalContext.studentId); if (!s) return;
   var amt = parseInt($('mAmt').value, 10);
   var reason = $('mReason') ? $('mReason').value.trim() : '';
@@ -1289,17 +1313,11 @@ function renderTeacher() {
     var subCnt = state.submissions.filter(function(s){ return s.testId === t.id; }).length;
     var imgTag = t.imageData ? '<span class="badge badge-green" style="margin-right:6px;">🖼 Rasmli</span>' : '';
     
-    var buttonsHtml = '';
-    if (!expired) {
-      buttonsHtml = '<div class="flex-gap mt-2">' +
-        '<button class="btn btn-amber btn-sm" onclick="expireTest(\'' + t.id + '\')">⏩ Tugatish</button>' +
-        '<button class="btn btn-red btn-sm" onclick="deleteTest(\'' + t.id + '\')">🗑 O\'chirish</button>' +
-        '</div>';
-    } else {
-      buttonsHtml = '<div class="flex-gap mt-2">' +
-        '<button class="btn btn-red btn-sm" onclick="deleteTest(\'' + t.id + '\')">🗑 Tugagan testni olib tashlash</button>' +
-        '</div>';
-    }
+    var buttonsHtml = '<div class="flex-gap mt-2">' +
+      '<button class="btn btn-blue btn-sm" onclick="openEditTest(\\'' + t.id + '\\')">✏️ Javoblarni tahrirlash</button>' +
+      (!expired ? '<button class="btn btn-amber btn-sm" onclick="expireTest(\\'' + t.id + '\\')">⏩ Tugatish</button>' : '') +
+      '<button class="btn btn-red btn-sm" onclick="deleteTest(\\'' + t.id + '\\')">' + (expired ? '🗑 Tugagan testni olib tashlash' : '🗑 O\\'chirish') + '</button>' +
+      '</div>';
 
     th += '<div style="border:1px solid ' + (expired ? '#243044' : '#1e3a5f') + ';background:' + (expired ? 'rgba(22,32,50,0.4)' : 'rgba(30,47,77,0.5)') + ';padding:12px;border-radius:10px;margin-bottom:8px;">' +
       '<div class="flex-between mb-2"><div class="text-sm text-bold">' + imgTag + esc(t.title) + '</div>' +
@@ -1315,6 +1333,28 @@ function renderTeacher() {
   var cur = fs.value || (state.tests[0] ? state.tests[0].id : '');
   fs.innerHTML = state.tests.map(function(t){ return '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('');
   renderStudentsTable();
+}
+
+/* TEST JAVOBLARINI TAHRIRLASH */
+function openEditTest(testId) {
+  var test = state.tests.find(function(x){ return x.id === testId; });
+  if (!test) return;
+  modalContext = { type:'editTest', testId:testId };
+  $('modalTitle').textContent = '✏️ Test javoblarini tahrirlash';
+  $('modalConfirmBtn').className = 'btn btn-green';
+  $('modalConfirmBtn').textContent = 'Saqlash va natijalarni yangilash';
+  var html = '<div class="mb-3" style="padding:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;">' +
+    '<strong>' + esc(test.title) + '</strong><p class="text-xs text-muted mt-1">Javob kaliti o‘zgartiriladi. Testni topshirgan barcha o‘quvchilarning natijalari avtomatik qayta hisoblanadi.</p></div>';
+  for (var q = 1; q <= test.questionCount; q++) {
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.18);">' +
+      '<strong>Savol ' + q + '</strong><div class="radio-group">';
+    ['A','B','C','D'].forEach(function(opt) {
+      html += '<label class="radio-label"><input type="radio" name="editKey' + q + '" value="' + opt + '"' + (test.answerKey && test.answerKey[q] === opt ? ' checked' : '') + '><div class="radio-box">' + opt + '</div></label>';
+    });
+    html += '</div></div>';
+  }
+  $('modalBody').innerHTML = html;
+  $('actionModal').classList.add('active');
 }
 
 /* TESTNI O'CHIRISH (OLIB TASHLASH) */
@@ -1772,6 +1812,19 @@ async function init() {
   }
   tick();
   setInterval(tick, 1000);
+  // O‘quvchi oynasini ham bulutdagi yangilangan javob kaliti bilan sinxronlash.
+  setInterval(async function() {
+    if (!cloudToken || !state.currentUser || state.currentUser.role !== 'student') return;
+    try {
+      var currentUser = state.currentUser, activeTab = state.activeTab;
+      var result = await cloudCall('load');
+      acceptCloudState(result.state);
+      state.currentUser = currentUser;
+      state.activeTab = activeTab;
+      saveState();
+      if (activeTab === 'student') renderStudent();
+    } catch (err) {}
+  }, 15000);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
